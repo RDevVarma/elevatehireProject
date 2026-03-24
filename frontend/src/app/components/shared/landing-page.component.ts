@@ -36,38 +36,7 @@ import { RouterModule } from '@angular/router';
         </div>
       </section>
 
-      <!-- Stats Section -->
-      <section class="stats-section glass-card">
-        <div class="stat-item">
-          <h3 class="stat-number">5M+</h3>
-          <p class="stat-label">Interviews Conducted</p>
-        </div>
-        <div class="stat-item">
-          <h3 class="stat-number">98%</h3>
-          <p class="stat-label">Placement Match Rate</p>
-        </div>
-        <div class="stat-item">
-          <h3 class="stat-number">10k+</h3>
-          <p class="stat-label">Active Expert Interviewers</p>
-        </div>
-        <div class="stat-item">
-          <h3 class="stat-number">4.9/5</h3>
-          <p class="stat-label">Average Client Rating</p>
-        </div>
-      </section>
-
-      <!-- Trusted By Section -->
-      <section class="trusted-section">
-        <h3 class="section-title text-center mb-6">Trusted By Industry Leaders</h3>
-        <div class="client-logos">
-          <!-- simulated logos using styled text -->
-          <div class="logo-box"><span>TATA</span> CONSULTANCY</div>
-          <div class="logo-box"><span style="color: #007cc3; font-weight: 800; font-size: 24px;">Infosys</span></div>
-          <div class="logo-box" style="font-family: monospace; font-size: 22px;">Wipro <span style="color:red">_</span></div>
-          <div class="logo-box" style="font-weight: 900; letter-spacing: 2px;">TECH<br>MAHINDRA</div>
-          <div class="logo-box" style="font-style: italic; color: #00add8;">Capgemini</div>
-        </div>
-      </section>
+      
 
       <!-- Features Section -->
       <section class="features-section mt-12">

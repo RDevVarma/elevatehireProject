@@ -20,7 +20,7 @@ public class CandidateRegistrationRequest {
     private String password;
 
     @NotBlank
-    @Pattern(regexp = "^\\d{10}$", message = "Phone must be exactly 10 digits")
+    @Pattern(regexp = "^[7-9]\\d{9}$", message = "Phone must be exactly 10 digits and start with a number > 6")
     private String phone;
 
     @NotBlank
@@ -40,4 +40,8 @@ public class CandidateRegistrationRequest {
     private String skills;
 
     private Integer experience;
+
+    private String previousWorkplaces;
+
+    private String otherEducation;
 }

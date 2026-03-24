@@ -20,6 +20,7 @@ export class DataService {
   createJob(jobData: any): Observable<any> { return this.http.post(this.apiJobs, jobData); }
   markJobCompleted(jobId: number): Observable<any> { return this.http.patch(`${this.apiJobs}/${jobId}/complete`, {}); }
   deleteJob(jobId: number): Observable<any> { return this.http.delete(`${this.apiJobs}/${jobId}`); }
+  revokeInterviewer(jobId: number, interviewerId: number): Observable<any> { return this.http.delete(`${this.apiJobs}/${jobId}/interviewers/${interviewerId}`); }
 
   // Invitation APIs
   searchInterviewers(skill: string): Observable<any> { return this.http.get(`${this.apiInvitations}/search-interviewers?skill=${skill}`); }

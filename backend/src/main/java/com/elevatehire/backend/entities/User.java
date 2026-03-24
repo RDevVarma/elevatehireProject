@@ -30,4 +30,7 @@ public class User {
 
     @Column(nullable = false)
     private String status = "ACTIVE"; // ACTIVE, INACTIVE
+
+    @Column(name = "is_approved", nullable = false)
+    private Boolean isApproved = false;
 }

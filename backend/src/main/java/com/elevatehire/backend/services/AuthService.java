@@ -47,11 +47,11 @@ public class AuthService {
         String jwt = jwtUtil.generateToken(userDetails);
         String role = userDetails.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
 
-        return new JwtResponse(jwt, role, userDetails.getId(), userDetails.getUsername());
+        return new JwtResponse(jwt, role, userDetails.getId(), userDetails.getUsername(), userDetails.getIsApproved());
     }
 
     @Transactional
-    public MessageResponse registerCandidate(CandidateRegistrationRequest request) {
+    public MessageResponse registerCandidate(CandidateRegistrationRequest request, String resumePath) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Error: Email is already in use!");
         }
@@ -77,6 +77,9 @@ public class AuthService {
         candidate.setHighestQualification(request.getHighestQualification());
         candidate.setSkills(request.getSkills());
         candidate.setExperience(request.getExperience() != null ? request.getExperience() : 0);
+        candidate.setPreviousWorkplaces(request.getPreviousWorkplaces());
+        candidate.setOtherEducation(request.getOtherEducation());
+        candidate.setResumePath(resumePath);
         
         candidateRepository.save(candidate);
 
@@ -84,7 +87,7 @@ public class AuthService {
     }
 
     @Transactional
-    public MessageResponse registerInterviewer(InterviewerRegistrationRequest request) {
+    public MessageResponse registerInterviewer(InterviewerRegistrationRequest request, String resumePath) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Error: Email is already in use!");
         }
@@ -107,6 +110,8 @@ public class AuthService {
         interviewer.setSkills(request.getSkills());
         interviewer.setExperience(request.getExperience());
         interviewer.setCurrentOrganization(request.getCurrentOrganization());
+        interviewer.setPreviousWorkplaces(request.getPreviousWorkplaces());
+        interviewer.setResumePath(resumePath);
 
         interviewerRepository.save(interviewer);
 

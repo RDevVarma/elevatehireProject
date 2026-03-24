@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { DataService } from '../../core/services/data.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-org-dashboard',
@@ -9,7 +10,13 @@ import { DataService } from '../../core/services/data.service';
   imports: [CommonModule, ReactiveFormsModule, FormsModule],
   template: `
     <div class="dashboard-container animate-in">
-      <div class="header-section mb-6">
+      <div *ngIf="!authService.isApproved()" class="glass-card text-center mb-6" style="border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.1);">
+        <h2 style="color: #f59e0b; margin-bottom: 10px;">Pending Admin Approval</h2>
+        <p>Your account is currently under review by our administrators. Dashboard features are restricted until your account is approved.</p>
+      </div>
+
+      <div *ngIf="authService.isApproved()">
+        <div class="header-section mb-6">
         <h1 class="auth-title">Organization Dashboard</h1>
         <div class="role-selector" style="max-width: 500px; margin-top: 16px;">
           <button [class.active]="activeTab === 'POST_JOB'" (click)="activeTab = 'POST_JOB'">Post Job</button>
@@ -48,7 +55,7 @@ import { DataService } from '../../core/services/data.service';
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
               <h3 style="margin-bottom: 5px;">{{job.title}} <span class="badge badge-success">{{job.status}}</span></h3>
-              <p style="color: var(--text-muted); font-size: 14px;">📍 {{job.location}} | 🎯 Exp: {{job.minExperience}} yrs | 👥 Openings: {{job.openPositions}}</p>
+              <p style="color: var(--text-muted); font-size: 14px;">📍 {{job.location}} | 🎯 Exp: {{job.minExperience}} yrs | 👥 Openings: {{job.openPositions}} | 📊 Candidates Applied: {{job.applicationCount || 0}}</p>
             </div>
             <div>
               <button class="btn-outline" (click)="viewJobDetails(job)">View Details / Applications</button>
@@ -70,7 +77,7 @@ import { DataService } from '../../core/services/data.service';
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
               <h3 style="margin-bottom: 5px;">{{job.title}} <span class="badge badge-info">{{job.status}}</span></h3>
-              <p style="color: var(--text-muted); font-size: 14px;">📍 {{job.location}} | 🎯 Exp: {{job.minExperience}} yrs | 👥 Openings: {{job.openPositions}}</p>
+              <p style="color: var(--text-muted); font-size: 14px;">📍 {{job.location}} | 🎯 Exp: {{job.minExperience}} yrs | 👥 Openings: {{job.openPositions}} | 📊 Candidates Applied: {{job.applicationCount || 0}}</p>
             </div>
             <button class="btn-outline" (click)="viewJobDetails(job)">View Details / Applications</button>
           </div>
@@ -144,9 +151,22 @@ import { DataService } from '../../core/services/data.service';
           <h2>{{selectedJob.title}}</h2>
           <p>{{selectedJob.description}}</p>
           <div class="mt-4" style="display: flex; gap: 10px;" *ngIf="selectedJob.status !== 'COMPLETED'">
-            <button class="btn-primary" (click)="showAssignSection = true">Assign Interviewers</button>
+            <button class="btn-primary" 
+                    [disabled]="selectedJob.applicationCount === 0" 
+                    (click)="showAssignSection = true" 
+                    [title]="selectedJob.applicationCount === 0 ? 'Wait for candidates to apply' : ''">
+              Assign Interviewers
+            </button>
             <button class="btn-outline" (click)="markComplete(selectedJob.id)" style="color: var(--warning); border-color: var(--warning);">Mark as Completed</button>
           </div>
+        </div>
+
+        <h5 class="mt-4 mb-4" *ngIf="selectedJob?.assignedInterviewers?.length">Assigned Interviewers</h5>
+        <div class="glass-card" *ngFor="let intv of selectedJob?.assignedInterviewers" style="display: flex; justify-content: space-between; padding: 10px; margin-bottom: 5px; background: rgba(0,0,0,0.2);">
+          <div>
+            <strong>{{intv.name}}</strong> (ID: {{intv.interviewerId}})
+          </div>
+          <button class="btn-outline" style="color: var(--danger); border-color: var(--danger); padding: 4px 10px; font-size: 12px;" (click)="revokeInterviewer(intv.userId)">Revoke</button>
         </div>
 
         <!-- Search and Invite Interviewers -->
@@ -240,6 +260,7 @@ import { DataService } from '../../core/services/data.service';
         <p *ngIf="selectedApplications.length === 0">No applications received yet.</p>
       </div>
 
+      </div>
     </div>
   `,
   styles: [`
@@ -281,7 +302,7 @@ export class OrgDashboardComponent implements OnInit {
   appFeedback: any[] = [];
   formError = '';
 
-  constructor(private fb: FormBuilder, private dataService: DataService) {
+  constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService) {
     this.jobForm = this.fb.group({
       title: ['', Validators.required],
       description: ['', Validators.required],
@@ -343,6 +364,18 @@ export class OrgDashboardComponent implements OnInit {
     this.searchResults = [];
     this.loadApplications(job.id);
     this.loadSentInvitations(job.id);
+  }
+
+  revokeInterviewer(interviewerId: number) {
+    if (confirm('Are you sure you want to revoke this interviewer from the job?')) {
+      this.dataService.revokeInterviewer(this.selectedJob.id, interviewerId).subscribe({
+        next: (res: any) => {
+          alert('Interviewer revoked successfully.');
+          this.selectedJob.assignedInterviewers = this.selectedJob.assignedInterviewers.filter((i: any) => i.userId !== interviewerId);
+        },
+        error: (err: any) => alert('Failed to revoke interviewer: ' + (err.error?.message || 'Unknown error'))
+      });
+    }
   }
 
   loadApplications(jobId: number) {

@@ -18,6 +18,7 @@ export class AuthService {
         if (res.token) {
           localStorage.setItem('auth_token', res.token);
           localStorage.setItem('user_role', res.role);
+          localStorage.setItem('is_approved', res.isApproved ? 'true' : 'false');
           this.currentRoleSubject.next(res.role);
         }
       })
@@ -39,6 +40,7 @@ export class AuthService {
   logout() {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_role');
+    localStorage.removeItem('is_approved');
     this.currentRoleSubject.next(null);
     this.router.navigate(['/login']);
   }
@@ -49,6 +51,10 @@ export class AuthService {
 
   getRole(): string | null {
     return localStorage.getItem('user_role');
+  }
+
+  isApproved(): boolean {
+    return localStorage.getItem('is_approved') === 'true';
   }
 
   isLoggedIn(): boolean {

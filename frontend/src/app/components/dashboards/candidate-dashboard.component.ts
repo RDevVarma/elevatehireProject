@@ -1,14 +1,22 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataService } from '../../core/services/data.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
+// ... (some lines skipped, but wait, I must provide accurate targets)
   selector: 'app-candidate-dashboard',
   standalone: true,
   imports: [CommonModule],
   template: `
     <div class="dashboard-container animate-in">
-      <div class="header-section mb-6">
+      <div *ngIf="!authService.isApproved()" class="glass-card text-center mb-6" style="border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.1);">
+        <h2 style="color: #f59e0b; margin-bottom: 10px;">Pending Admin Approval</h2>
+        <p>Your account is currently under review by our administrators. Dashboard features are restricted until your account is approved.</p>
+      </div>
+
+      <div *ngIf="authService.isApproved()">
+        <div class="header-section mb-6">
         <h1 class="title-gradient">Candidate Dashboard</h1>
         <div class="role-selector" style="max-width: 500px; margin-top: 16px;">
           <button [class.active]="activeTab === 'BROWSE_JOBS'" (click)="activeTab = 'BROWSE_JOBS'">Browse Jobs</button>
@@ -78,6 +86,7 @@ import { DataService } from '../../core/services/data.service';
         </div>
       </div>
 
+      </div>
     </div>
   `,
   styles: [`
@@ -100,7 +109,7 @@ export class CandidateDashboardComponent implements OnInit {
   applications: any[] = [];
   interviews: any[] = [];
 
-  constructor(private dataService: DataService) {}
+  constructor(private dataService: DataService, public authService: AuthService) {}
 
   ngOnInit() {
     this.loadJobs();

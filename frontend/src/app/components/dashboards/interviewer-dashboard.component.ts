@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DataService } from '../../core/services/data.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-interviewer-dashboard',
@@ -9,7 +10,13 @@ import { DataService } from '../../core/services/data.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <div class="dashboard-container animate-in">
-      <div class="header-section mb-6">
+      <div *ngIf="!authService.isApproved()" class="glass-card text-center mb-6" style="border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.1);">
+        <h2 style="color: #f59e0b; margin-bottom: 10px;">Pending Admin Approval</h2>
+        <p>Your account is currently under review by our administrators. Dashboard features are restricted until your account is approved.</p>
+      </div>
+
+      <div *ngIf="authService.isApproved()">
+        <div class="header-section mb-6">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h1 class="title-gradient">Interviewer Dashboard</h1>
           <div *ngIf="profile" class="badge badge-info" style="font-size: 16px; padding: 8px 16px;">
@@ -131,6 +138,7 @@ import { DataService } from '../../core/services/data.service';
         </div>
       </div>
 
+      </div>
     </div>
   `,
   styles: [`
@@ -161,7 +169,7 @@ export class InterviewerDashboardComponent implements OnInit {
   feedbackInterviewId: number | null = null;
   feedbackForm: FormGroup;
 
-  constructor(private fb: FormBuilder, private dataService: DataService) {
+  constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService) {
     this.scheduleForm = this.fb.group({
       interviewDate: ['', Validators.required],
       interviewTime: ['', Validators.required],

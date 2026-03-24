@@ -42,4 +42,10 @@ public class Interviewer {
 
     @Column(name = "current_organization")
     private String currentOrganization;
+
+    @Column(name = "previous_workplaces", length = 1000)
+    private String previousWorkplaces;
+
+    @Column(name = "resume_path")
+    private String resumePath;
 }

@@ -32,11 +32,16 @@ public class JobService {
     private InterviewRepository interviewRepository;
 
     public List<Job> getJobsByOrganization(Long orgId) {
-        return jobRepository.findByOrganizationUserId(orgId);
+        List<Job> jobs = jobRepository.findByOrganizationUserId(orgId);
+        jobs.forEach(j -> j.setApplicationCount(applicationRepository.findByJobId(j.getId()).size()));
+        return jobs;
     }
 
     public List<Job> getActiveJobs() {
-        return jobRepository.findByStatus(JobStatus.ACTIVE);
+        return jobRepository.findByStatus(JobStatus.ACTIVE).stream()
+                .filter(j -> j.getOrganization() != null && j.getOrganization().getUser() != null && Boolean.TRUE.equals(j.getOrganization().getUser().getIsApproved()))
+                .peek(j -> j.setApplicationCount(applicationRepository.findByJobId(j.getId()).size()))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public Job getJobById(Long jobId) {
@@ -67,6 +72,10 @@ public class JobService {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new RuntimeException("Job not found"));
         
+        if (applicationRepository.findByJobId(jobId).isEmpty()) {
+            throw new RuntimeException("Cannot assign interviewers. At least 1 candidate must have applied.");
+        }
+        
         job.getAssignedInterviewers().addAll(interviewers);
         Job savedJob = jobRepository.save(job);
         
@@ -74,6 +83,15 @@ public class JobService {
         applicationService.distributeCandidatesForJob(jobId);
         
         return savedJob;
+    }
+
+    @Transactional
+    public Job revokeInterviewer(Long jobId, Long interviewerId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new RuntimeException("Job not found"));
+        
+        job.getAssignedInterviewers().removeIf(i -> i.getUserId().equals(interviewerId));
+        return jobRepository.save(job);
     }
 
     @Transactional

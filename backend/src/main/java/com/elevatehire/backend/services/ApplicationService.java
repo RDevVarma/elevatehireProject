@@ -29,6 +29,11 @@ public class ApplicationService {
 
         Candidate candidate = candidateRepository.findById(candidateId)
                 .orElseThrow(() -> new RuntimeException("Candidate not found"));
+        
+        if (!Boolean.TRUE.equals(candidate.getUser().getIsApproved())) {
+            throw new RuntimeException("Your profile must be approved by an Admin before you can apply for jobs");
+        }
+
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new RuntimeException("Job not found"));
 

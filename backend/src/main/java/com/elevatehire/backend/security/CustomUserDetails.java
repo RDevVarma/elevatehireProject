@@ -25,6 +25,10 @@ public class CustomUserDetails implements UserDetails {
         return user.getId();
     }
 
+    public Boolean getIsApproved() {
+        return user.getIsApproved();
+    }
+
     @Override
     public String getPassword() {
         return user.getPassword();

@@ -45,6 +45,12 @@ public class Candidate {
 
     private Integer experience; // in years
 
+    @Column(name = "previous_workplaces", length = 1000)
+    private String previousWorkplaces;
+
+    @Column(name = "other_education")
+    private String otherEducation;
+
     @Column(name = "resume_path")
     private String resumePath;
 }

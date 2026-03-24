@@ -56,4 +56,7 @@ public class Job {
     )
     @JsonIgnoreProperties({"jobs", "hibernateLazyInitializer", "handler"})
     private Set<Interviewer> assignedInterviewers = new HashSet<>();
+
+    @Transient
+    private Integer applicationCount = 0;
 }

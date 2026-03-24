@@ -28,7 +28,7 @@ public class JobController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Job> getJobById(@PathVariable Long id) {
+    public ResponseEntity<Job> getJobById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(jobService.getJobById(id));
     }
 
@@ -46,18 +46,25 @@ public class JobController {
         return ResponseEntity.ok(jobService.getJobsByOrganization(userDetails.getId()));
     }
 
+    @PreAuthorize("hasRole('ORG')")
+    @DeleteMapping("/{jobId}/interviewers/{interviewerId}")
+    public ResponseEntity<MessageResponse> revokeInterviewer(@PathVariable("jobId") Long jobId, @PathVariable("interviewerId") Long interviewerId) {
+        jobService.revokeInterviewer(jobId, interviewerId);
+        return ResponseEntity.ok(new MessageResponse("Interviewer revoked from job successfully."));
+    }
+
 
 
     @PreAuthorize("hasRole('ORG')")
     @PatchMapping("/{jobId}/complete")
-    public ResponseEntity<MessageResponse> markJobCompleted(@PathVariable Long jobId) {
+    public ResponseEntity<MessageResponse> markJobCompleted(@PathVariable("jobId") Long jobId) {
         jobService.markJobCompleted(jobId);
         return ResponseEntity.ok(new MessageResponse("Job marked as completed."));
     }
 
     @PreAuthorize("hasRole('ORG')")
     @DeleteMapping("/{jobId}")
-    public ResponseEntity<MessageResponse> deleteJob(@PathVariable Long jobId, @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<MessageResponse> deleteJob(@PathVariable("jobId") Long jobId, @AuthenticationPrincipal CustomUserDetails userDetails) {
         // Technically this should be handled in a JobService.deleteJob wrapper to verify org permissions
         // But for time's sake, we'll route it here for now
         jobService.deleteJob(jobId, userDetails.getId());

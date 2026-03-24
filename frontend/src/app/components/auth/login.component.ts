@@ -108,6 +108,7 @@ export class LoginComponent {
           this.isLoading = false;
           if (res.role === 'ORG') this.router.navigate(['/org/dashboard']);
           else if (res.role === 'INTERVIEWER') this.router.navigate(['/interviewer/dashboard']);
+          else if (res.role === 'ADMIN') this.router.navigate(['/admin/dashboard']);
           else this.router.navigate(['/candidate/dashboard']);
         },
         error: (err) => {

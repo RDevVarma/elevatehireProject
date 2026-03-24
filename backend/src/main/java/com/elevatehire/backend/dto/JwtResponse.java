@@ -10,4 +10,5 @@ public class JwtResponse {
     private String role;
     private Long id;
     private String email;
+    private Boolean isApproved;
 }
