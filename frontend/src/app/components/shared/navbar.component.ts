@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { Observable } from 'rxjs';
 
@@ -16,12 +16,20 @@ import { Observable } from 'rxjs';
       </div>
       
       <div class="nav-links">
-        <ng-container *ngIf="(role$ | async) === null">
+        <!-- Public pages: always show Login + Get Started -->
+        <ng-container *ngIf="isPublicPage()">
           <a routerLink="/login" class="nav-link">Login</a>
           <a routerLink="/register" class="btn-primary">Get Started</a>
         </ng-container>
 
-        <ng-container *ngIf="(role$ | async) as role">
+        <!-- Other pages: show public links if not logged in -->
+        <ng-container *ngIf="!isPublicPage() && (role$ | async) === null">
+          <a routerLink="/login" class="nav-link">Login</a>
+          <a routerLink="/register" class="btn-primary">Get Started</a>
+        </ng-container>
+
+        <!-- Other pages: show auth links if logged in -->
+        <ng-container *ngIf="!isPublicPage() && (role$ | async) as role">
           <a *ngIf="role === 'ORG'" routerLink="/org/dashboard" class="nav-link">Dashboard</a>
           <a *ngIf="role === 'INTERVIEWER'" routerLink="/interviewer/dashboard" class="nav-link">Dashboard</a>
           <a *ngIf="role === 'CANDIDATE'" routerLink="/candidate/dashboard" class="nav-link">Dashboard</a>
@@ -84,8 +92,13 @@ import { Observable } from 'rxjs';
 export class NavbarComponent {
   role$: Observable<string | null>;
 
-  constructor(private authService: AuthService) {
+  constructor(private authService: AuthService, private router: Router) {
     this.role$ = this.authService.getCurrentRoleStatus();
+  }
+
+  isPublicPage(): boolean {
+    const url = this.router.url;
+    return url === '/' || url === '' || url.startsWith('/login') || url.startsWith('/register');
   }
 
   logout() {

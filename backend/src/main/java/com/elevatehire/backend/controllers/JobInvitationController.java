@@ -29,23 +29,32 @@ public class JobInvitationController {
     @PostMapping("/send")
     public ResponseEntity<JobInvitation> sendInvitation(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam Long jobId,
-            @RequestParam Long interviewerUserId) {
+            @RequestParam("jobId") Long jobId,
+            @RequestParam("interviewerUserId") Long interviewerUserId) {
         JobInvitation invite = invitationService.sendInvitation(userDetails.getId(), jobId, interviewerUserId);
         return ResponseEntity.ok(invite);
     }
 
     @PreAuthorize("hasRole('ORG')")
     @GetMapping("/search-interviewers")
-    public ResponseEntity<List<Interviewer>> searchInterviewers(@RequestParam String skill) {
-        return ResponseEntity.ok(interviewerRepository.findBySkillsContainingIgnoreCase(skill));
+    public ResponseEntity<List<Interviewer>> searchInterviewers(
+            @RequestParam(name = "skill", required = false, defaultValue = "") String skill) {
+        if (skill == null || skill.trim().isEmpty()) {
+            return ResponseEntity.ok(interviewerRepository.findAll());
+        }
+        return ResponseEntity.ok(interviewerRepository.findBySkillsContainingIgnoreCase(skill.trim()));
+    }
+
+    @GetMapping("/debug-count")
+    public ResponseEntity<Long> debugCount() {
+        return ResponseEntity.ok(interviewerRepository.count());
     }
 
     @PreAuthorize("hasRole('ORG')")
     @GetMapping("/job/{jobId}")
     public ResponseEntity<List<JobInvitation>> getJobInvitations(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PathVariable Long jobId) {
+            @PathVariable("jobId") Long jobId) {
         return ResponseEntity.ok(invitationService.getJobInvitations(jobId, userDetails.getId()));
     }
 
@@ -60,9 +69,18 @@ public class JobInvitationController {
     @PostMapping("/{invitationId}/respond")
     public ResponseEntity<JobInvitation> respondToInvitation(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PathVariable Long invitationId,
-            @RequestParam boolean accept) {
+            @PathVariable("invitationId") Long invitationId,
+            @RequestParam("accept") boolean accept) {
         JobInvitation updated = invitationService.respondToInvitation(userDetails.getId(), invitationId, accept);
         return ResponseEntity.ok(updated);
+    }
+
+    @PreAuthorize("hasRole('ORG')")
+    @DeleteMapping("/{invitationId}/retrieve")
+    public ResponseEntity<Void> retrieveInvitation(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable("invitationId") Long invitationId) {
+        invitationService.retrieveInvitation(userDetails.getId(), invitationId);
+        return ResponseEntity.ok().build();
     }
 }

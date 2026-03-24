@@ -211,8 +211,6 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   rejectUser(userId: number) {
-    if (!confirm('Are you sure you want to reject and delete this user? This action cannot be undone.')) return;
-    
     this.actionLoading[userId] = true;
     this.http.delete('http://localhost:8080/api/admin/reject-user/' + userId, {
       headers: { Authorization: 'Bearer ' + this.authService.getToken() }

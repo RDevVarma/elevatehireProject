@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-org-dashboard',
@@ -151,12 +152,6 @@ import { AuthService } from '../../core/services/auth.service';
           <h2>{{selectedJob.title}}</h2>
           <p>{{selectedJob.description}}</p>
           <div class="mt-4" style="display: flex; gap: 10px;" *ngIf="selectedJob.status !== 'COMPLETED'">
-            <button class="btn-primary" 
-                    [disabled]="selectedJob.applicationCount === 0" 
-                    (click)="showAssignSection = true" 
-                    [title]="selectedJob.applicationCount === 0 ? 'Wait for candidates to apply' : ''">
-              Assign Interviewers
-            </button>
             <button class="btn-outline" (click)="markComplete(selectedJob.id)" style="color: var(--warning); border-color: var(--warning);">Mark as Completed</button>
           </div>
         </div>
@@ -175,19 +170,22 @@ import { AuthService } from '../../core/services/auth.service';
           <div style="display: flex; gap: 10px; margin-bottom: 20px;">
             <input type="text" class="form-control" placeholder="Search by Tech Stack (e.g. Java)" [(ngModel)]="searchSkill">
             <button class="btn-primary" (click)="searchInterviewers()">Search</button>
+            <button class="btn-outline" (click)="searchSkill = ''; searchInterviewers()">View All</button>
           </div>
           
-          <div *ngIf="searchResults.length > 0">
-            <h5>Search Results:</h5>
-            <div class="glass-card mt-4" *ngFor="let intv of searchResults" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; margin-bottom: 10px; background: rgba(255,255,255,0.05);">
+          <div *ngIf="allInterviewers.length === 0" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            No interviewers available. Interviewers need to register and be approved first.
+          </div>
+          <div *ngIf="allInterviewers.length > 0">
+            <div class="glass-card mt-2" *ngFor="let intv of searchResults.length > 0 ? searchResults : allInterviewers" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; margin-bottom: 10px; background: rgba(255,255,255,0.05);">
               <div>
-                <strong>{{intv.name}}</strong> (ID: {{intv.interviewerId}})<br>
+                <strong>{{intv.name}}</strong><br>
                 <span style="font-size: 13px; color: var(--text-muted);">Tech Stack: {{intv.skills}} | Exp: {{intv.experience}} yrs</span>
               </div>
               <button class="btn-primary" style="padding: 5px 15px; font-size: 13px;" (click)="sendInvite(intv.userId)">Send Invite</button>
             </div>
           </div>
-          <p *ngIf="searchResults.length === 0 && searchSkill" style="font-size: 13px; color: var(--text-muted);">No interviewers found with that tech stack.</p>
+          <p *ngIf="searchResults.length === 0 && searchSkill.length > 0" style="font-size: 13px; color: var(--danger);">No interviewers found with that skill.</p>
 
           <h5 class="mt-4 mb-4">Sent Invitations</h5>
           <div *ngIf="sentInvitations.length === 0" style="font-size: 13px; color: var(--text-muted);">No invitations sent yet.</div>
@@ -195,9 +193,12 @@ import { AuthService } from '../../core/services/auth.service';
             <div>
               <strong>{{inv.interviewer.name}}</strong> (ID: {{inv.interviewer.interviewerId}})
             </div>
-            <span class="badge" [ngClass]="{'badge-warning': inv.status === 'PENDING', 'badge-success': inv.status === 'ACCEPTED', 'badge-danger': inv.status === 'DECLINED'}">
-              {{inv.status}}
-            </span>
+            <div>
+              <span class="badge" [ngClass]="{'badge-warning': inv.status === 'PENDING', 'badge-success': inv.status === 'ACCEPTED', 'badge-danger': inv.status === 'DECLINED'}">
+                {{inv.status}}
+              </span>
+              <button *ngIf="inv.status === 'PENDING'" class="btn-outline ml-2" style="padding: 2px 8px; font-size: 12px; border-color: var(--danger); color: var(--danger);" (click)="retrieveInvite(inv.id)">Retrieve</button>
+            </div>
           </div>
         </div>
 
@@ -297,12 +298,13 @@ export class OrgDashboardComponent implements OnInit {
   showAssignSection = false;
   searchSkill: string = '';
   searchResults: any[] = [];
+  allInterviewers: any[] = [];
   sentInvitations: any[] = [];
   feedbackAppId: number | null = null;
   appFeedback: any[] = [];
   formError = '';
 
-  constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService) {
+  constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService, private toastService: ToastService) {
     this.jobForm = this.fb.group({
       title: ['', Validators.required],
       description: ['', Validators.required],
@@ -342,12 +344,12 @@ export class OrgDashboardComponent implements OnInit {
       }
       this.dataService.createJob(formValue).subscribe({
         next: (res) => {
-          alert('Job posted successfully!');
+          this.toastService.success('Job posted successfully!');
           this.jobForm.reset({ openPositions: 1, minExperience: 0 });
           this.activeTab = 'ACTIVE_JOBS';
           this.loadJobs();
         },
-        error: (err) => alert('Failed to post job: ' + (err.error?.message || 'Unknown error'))
+        error: (err) => this.toastService.error('Failed to post job: ' + (err.error?.message || 'Unknown error'))
       });
     } else {
       this.formError = 'Please fill out all required fields correctly.';
@@ -362,20 +364,20 @@ export class OrgDashboardComponent implements OnInit {
     this.feedbackAppId = null;
     this.searchSkill = '';
     this.searchResults = [];
+    this.allInterviewers = [];
     this.loadApplications(job.id);
     this.loadSentInvitations(job.id);
+    this.searchInterviewers(); // Auto-load all interviewers
   }
 
   revokeInterviewer(interviewerId: number) {
-    if (confirm('Are you sure you want to revoke this interviewer from the job?')) {
-      this.dataService.revokeInterviewer(this.selectedJob.id, interviewerId).subscribe({
-        next: (res: any) => {
-          alert('Interviewer revoked successfully.');
-          this.selectedJob.assignedInterviewers = this.selectedJob.assignedInterviewers.filter((i: any) => i.userId !== interviewerId);
-        },
-        error: (err: any) => alert('Failed to revoke interviewer: ' + (err.error?.message || 'Unknown error'))
-      });
-    }
+    this.dataService.revokeInterviewer(this.selectedJob.id, interviewerId).subscribe({
+      next: (res: any) => {
+        this.toastService.success('Interviewer revoked successfully.');
+        this.selectedJob.assignedInterviewers = this.selectedJob.assignedInterviewers.filter((i: any) => i.userId !== interviewerId);
+      },
+      error: (err: any) => this.toastService.error('Failed to revoke interviewer: ' + (err.error?.message || 'Unknown error'))
+    });
   }
 
   loadApplications(jobId: number) {
@@ -399,23 +401,43 @@ export class OrgDashboardComponent implements OnInit {
   }
 
   searchInterviewers() {
-    if (this.searchSkill.trim()) {
-      this.dataService.searchInterviewers(this.searchSkill.trim()).subscribe(res => {
+    const skill = this.searchSkill.trim();
+    this.dataService.searchInterviewers(skill).subscribe((res: any[]) => {
+      if (skill === '') {
+        this.allInterviewers = res;
+        this.searchResults = [];
+      } else {
         this.searchResults = res;
-      });
-    }
+      }
+    });
   }
 
   sendInvite(interviewerUserId: number) {
     if (this.selectedJob) {
+      if (this.selectedApplications.length === 0) {
+        this.toastService.error('Cannot send invite: wait for students to apply first.');
+        return;
+      }
       this.dataService.sendJobInvitation(this.selectedJob.id, interviewerUserId).subscribe({
         next: (res) => {
-          alert('Invitation sent successfully!');
+          this.toastService.success('Invitation sent successfully!');
           this.loadSentInvitations(this.selectedJob.id);
         },
-        error: (err) => alert('Failed to send invite: ' + (err.error?.message || 'Unknown error'))
+        error: (err) => this.toastService.error('Failed to send invite: ' + (err.error?.message || 'Unknown error'))
       });
     }
+  }
+
+  retrieveInvite(invitationId: number) {
+    this.dataService.retrieveInvitation(invitationId).subscribe({
+      next: () => {
+        this.toastService.success('Invitation retrieved successfully.');
+        if (this.selectedJob) {
+          this.loadSentInvitations(this.selectedJob.id);
+        }
+      },
+      error: (err) => this.toastService.error('Failed to retrieve invite: ' + (err.error?.message || 'Unknown error'))
+    });
   }
 
   viewFeedback(appId: number) {
@@ -428,7 +450,7 @@ export class OrgDashboardComponent implements OnInit {
 
   updateAppStatus(appId: number, status: string) {
     this.dataService.updateAppStatus(appId, status).subscribe(res => {
-      alert(`Application marked as ${status}`);
+      this.toastService.info(`Application marked as ${status}`);
       if (this.selectedJob) {
         this.loadApplications(this.selectedJob.id);
       }
@@ -437,24 +459,20 @@ export class OrgDashboardComponent implements OnInit {
   }
 
   markComplete(jobId: number) {
-    if(confirm('Are you sure you want to mark this job as completed?')) {
-      this.dataService.markJobCompleted(jobId).subscribe(res => {
-        alert('Job completed.');
-        this.activeTab = 'ACTIVE_JOBS';
-        this.loadJobs();
-      });
-    }
+    this.dataService.markJobCompleted(jobId).subscribe(res => {
+      this.toastService.success('Job completed.');
+      this.activeTab = 'ACTIVE_JOBS';
+      this.loadJobs();
+    });
   }
 
   deleteJob(jobId: number) {
-    if(confirm('Are you sure you want to permanently delete this job? This action cannot be undone.')) {
-      this.dataService.deleteJob(jobId).subscribe({
-        next: (res) => {
-          alert('Job deleted successfully.');
-          this.loadJobs();
-        },
-        error: (err) => alert('Failed to delete job: ' + (err.error?.message || 'Unknown error'))
-      });
-    }
+    this.dataService.deleteJob(jobId).subscribe({
+      next: (res) => {
+        this.toastService.success('Job deleted successfully.');
+        this.loadJobs();
+      },
+      error: (err) => this.toastService.error('Failed to delete job: ' + (err.error?.message || 'Unknown error'))
+    });
   }
 }

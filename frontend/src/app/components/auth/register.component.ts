@@ -46,37 +46,37 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
         <form *ngIf="selectedRole === 'CANDIDATE'" [formGroup]="candidateForm" (ngSubmit)="onSubmit(candidateForm)">
           <div class="form-grid">
             <div class="form-group">
-              <label>Full Name</label>
+              <label>Full Name *</label>
               <input type="text" class="form-control" formControlName="name">
               <span class="form-error" *ngIf="hasError(candidateForm, 'name')">Name is required</span>
             </div>
             <div class="form-group">
-              <label>Email Address</label>
+              <label>Email Address *</label>
               <input type="email" class="form-control" formControlName="email">
               <span class="form-error" *ngIf="candidateForm.get('email')?.invalid">Valid email required</span>
             </div>
             <div class="form-group">
-              <label>Password</label>
+              <label>Password *</label>
               <input type="password" class="form-control" formControlName="password">
               <span class="form-error" *ngIf="candidateForm.get('password')?.invalid">At least 8 chars, 1 uppercase, 1 lowercase, 1 number</span>
             </div>
             <div class="form-group">
-              <label>Phone Number</label>
+              <label>Phone Number *</label>
               <input type="text" class="form-control" formControlName="phone">
-              <span class="form-error" *ngIf="candidateForm.get('phone')?.invalid">Must be exactly 10 digits & start with 7, 8, or 9</span>
+              <span class="form-error" *ngIf="candidateForm.get('phone')?.invalid">Must be exactly 10 digits &amp; start with 7, 8, or 9</span>
             </div>
             <div class="form-group">
-              <label>Aadhaar Number</label>
+              <label>Aadhaar Number *</label>
               <input type="text" class="form-control" formControlName="aadhaar">
               <span class="form-error" *ngIf="candidateForm.get('aadhaar')?.invalid">Must be exactly 12 digits</span>
             </div>
             <div class="form-group">
-              <label>Date of Birth</label>
+              <label>Date of Birth *</label>
               <input type="date" class="form-control" formControlName="dob">
               <span class="form-error" *ngIf="candidateForm.get('dob')?.invalid">Age must be between 18 and 110</span>
             </div>
             <div class="form-group">
-              <label>Gender</label>
+              <label>Gender *</label>
               <select class="form-control" formControlName="gender">
                 <option value="">Select Gender...</option>
                 <option value="Male">Male</option>
@@ -86,7 +86,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
               <span class="form-error" *ngIf="candidateForm.get('gender')?.invalid">Gender is required</span>
             </div>
             <div class="form-group">
-              <label>Highest Qualification</label>
+              <label>Highest Qualification *</label>
               <select class="form-control" formControlName="highestQualification">
                 <option value="">Select Degree...</option>
                 <option value="B.Tech">B.Tech</option>
@@ -99,99 +99,125 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
               <span class="form-error" *ngIf="candidateForm.get('highestQualification')?.invalid">Required</span>
             </div>
             <div class="form-group" *ngIf="candidateForm.get('highestQualification')?.value === 'Other'">
-              <label>Other Education</label>
+              <label>Specify Qualification *</label>
               <input type="text" class="form-control" formControlName="otherEducation">
               <span class="form-error" *ngIf="candidateForm.get('otherEducation')?.invalid">Required</span>
             </div>
             <div class="form-group">
-              <label>Tech Stack (comma separated)</label>
-              <input type="text" class="form-control" formControlName="skills">
+              <label>Tech Stack / Skills *</label>
+              <input type="text" class="form-control" formControlName="skills" placeholder="Java, Spring Boot, React...">
               <span class="form-error" *ngIf="candidateForm.get('skills')?.invalid">Tech Stack is required</span>
             </div>
-            <div class="form-group">
-              <label>Years of Experience</label>
-              <input type="number" class="form-control" formControlName="experience">
-            </div>
-            <div class="form-group">
-              <label>Previous Workplaces</label>
-              <input type="text" class="form-control" formControlName="previousWorkplaces" placeholder="Google, Meta, etc.">
+            <div class="form-group col-span-2">
+              <label>Experience Details * <span style="font-size:12px;color:var(--text-muted);">(years of experience, previous employers and roles)</span></label>
+              <textarea class="form-control" rows="4" formControlName="experienceDetails"
+                placeholder="e.g. 3 years of experience. Infosys (2020-2022) – Java Developer, TCS (2022-2024) – Senior Backend Engineer."></textarea>
+              <span class="form-error" *ngIf="candidateForm.get('experienceDetails')?.invalid">Experience details are required</span>
             </div>
             <div class="form-group col-span-2">
-              <label>Upload Resume / Experience Letter</label>
+              <label>Upload Resume / Experience Letter <span style="font-size:12px;color:var(--text-muted);">(Optional)</span></label>
               <input type="file" class="form-control" (change)="onFileSelected($event)" accept=".pdf,.doc,.docx">
             </div>
           </div>
-
           <button type="submit" class="btn-primary w-100 mt-6" [disabled]="!candidateForm.valid || isLoading">Register</button>
         </form>
 
         <!-- Interviewer Form -->
         <form *ngIf="selectedRole === 'INTERVIEWER'" [formGroup]="interviewerForm" (ngSubmit)="onSubmit(interviewerForm)">
           <div class="form-grid">
-            <div class="form-group"><label>Name</label><input type="text" class="form-control" formControlName="name">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" class="form-control" formControlName="name">
               <span class="form-error" *ngIf="interviewerForm.get('name')?.invalid">Required</span>
             </div>
-            <div class="form-group"><label>Email</label><input type="email" class="form-control" formControlName="email">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" class="form-control" formControlName="email">
               <span class="form-error" *ngIf="interviewerForm.get('email')?.invalid">Valid email required</span>
             </div>
             <div class="form-group">
-              <label>Password</label><input type="password" class="form-control" formControlName="password">
+              <label>Password *</label>
+              <input type="password" class="form-control" formControlName="password">
               <span class="form-error" *ngIf="interviewerForm.get('password')?.invalid">At least 8 chars, 1 uppercase, 1 lowercase, 1 number</span>
             </div>
             <div class="form-group">
-              <label>Phone</label><input type="text" class="form-control" formControlName="phone">
-              <span class="form-error" *ngIf="interviewerForm.get('phone')?.invalid">Must be exactly 10 digits & start with 7, 8, or 9</span>
+              <label>Phone *</label>
+              <input type="text" class="form-control" formControlName="phone">
+              <span class="form-error" *ngIf="interviewerForm.get('phone')?.invalid">Must be exactly 10 digits &amp; start with 7, 8, or 9</span>
             </div>
             <div class="form-group">
-              <label>Aadhaar</label><input type="text" class="form-control" formControlName="aadhaar">
+              <label>Aadhaar *</label>
+              <input type="text" class="form-control" formControlName="aadhaar">
               <span class="form-error" *ngIf="interviewerForm.get('aadhaar')?.invalid">Must be exactly 12 digits</span>
             </div>
-            <div class="form-group"><label>Years of Exp</label><input type="number" class="form-control" formControlName="experience">
-              <span class="form-error" *ngIf="interviewerForm.get('experience')?.invalid">Invalid experience</span>
-            </div>
-            <div class="form-group"><label>Tech Stack / Expertise</label><input type="text" class="form-control" formControlName="skills">
+            <div class="form-group">
+              <label>Tech Stack / Expertise *</label>
+              <input type="text" class="form-control" formControlName="skills" placeholder="Java, Python, System Design...">
               <span class="form-error" *ngIf="interviewerForm.get('skills')?.invalid">Required</span>
             </div>
-            <div class="form-group"><label>Current Organization (Optional)</label><input type="text" class="form-control" formControlName="currentOrganization"></div>
-            <div class="form-group col-span-2"><label>Previous Workplaces</label><input type="text" class="form-control" formControlName="previousWorkplaces" placeholder="Amazon, Microsoft, etc."></div>
             <div class="form-group col-span-2">
-              <label>Upload Experience Letter / Resume</label>
+              <label>Current Organization *</label>
+              <input type="text" class="form-control" formControlName="currentOrganization" placeholder="Company you currently work at">
+              <span class="form-error" *ngIf="interviewerForm.get('currentOrganization')?.invalid">Required</span>
+            </div>
+            <div class="form-group col-span-2">
+              <label>Experience Details * <span style="font-size:12px;color:var(--text-muted);">(total years, previous organizations and roles)</span></label>
+              <textarea class="form-control" rows="4" formControlName="experienceDetails"
+                placeholder="e.g. 8 years of experience. Google (2018-2021) – Senior SDE, Amazon (2021-Present) – Principal Engineer. Specialized in distributed systems."></textarea>
+              <span class="form-error" *ngIf="interviewerForm.get('experienceDetails')?.invalid">Experience details are required</span>
+            </div>
+            <div class="form-group col-span-2">
+              <label>Upload Experience Letter / Resume <span style="font-size:12px;color:var(--text-muted);">(Optional)</span></label>
               <input type="file" class="form-control" (change)="onFileSelected($event)" accept=".pdf,.doc,.docx">
             </div>
           </div>
-
           <button type="submit" class="btn-primary w-100 mt-6" [disabled]="!interviewerForm.valid || isLoading">Register</button>
         </form>
 
         <!-- Organization Form -->
         <form *ngIf="selectedRole === 'ORG'" [formGroup]="orgForm" (ngSubmit)="onSubmit(orgForm)">
           <div class="form-grid">
-            <div class="form-group"><label>Organization Name</label><input type="text" class="form-control" formControlName="name">
+            <div class="form-group">
+              <label>Organization Name *</label>
+              <input type="text" class="form-control" formControlName="name">
               <span class="form-error" *ngIf="orgForm.get('name')?.invalid">Required</span>
             </div>
-            <div class="form-group"><label>Company Email</label><input type="email" class="form-control" formControlName="email">
+            <div class="form-group">
+              <label>Company Email *</label>
+              <input type="email" class="form-control" formControlName="email">
               <span class="form-error" *ngIf="orgForm.get('email')?.invalid">Valid email required</span>
             </div>
             <div class="form-group">
-              <label>Password</label><input type="password" class="form-control" formControlName="password">
+              <label>Password *</label>
+              <input type="password" class="form-control" formControlName="password">
               <span class="form-error" *ngIf="orgForm.get('password')?.invalid">At least 8 chars, 1 uppercase, 1 lowercase, 1 number</span>
             </div>
             <div class="form-group">
-              <label>Contact Phone</label><input type="text" class="form-control" formControlName="contactPhone">
-              <span class="form-error" *ngIf="orgForm.get('contactPhone')?.invalid">Must be exactly 10 digits & start with 7, 8, or 9</span>
+              <label>Contact Phone *</label>
+              <input type="text" class="form-control" formControlName="contactPhone">
+              <span class="form-error" *ngIf="orgForm.get('contactPhone')?.invalid">Must be exactly 10 digits &amp; start with 7, 8, or 9</span>
             </div>
-            <div class="form-group"><label>Industry Type</label><input type="text" class="form-control" formControlName="industryType">
+            <div class="form-group">
+              <label>Industry Type *</label>
+              <input type="text" class="form-control" formControlName="industryType">
               <span class="form-error" *ngIf="orgForm.get('industryType')?.invalid">Required</span>
             </div>
-            <div class="form-group"><label>Contact Person</label><input type="text" class="form-control" formControlName="contactPerson">
+            <div class="form-group">
+              <label>Contact Person *</label>
+              <input type="text" class="form-control" formControlName="contactPerson">
               <span class="form-error" *ngIf="orgForm.get('contactPerson')?.invalid">Required</span>
             </div>
-            <div class="form-group col-span-2"><label>Address</label><input type="text" class="form-control" formControlName="address">
+            <div class="form-group col-span-2">
+              <label>Address *</label>
+              <input type="text" class="form-control" formControlName="address">
               <span class="form-error" *ngIf="orgForm.get('address')?.invalid">Required</span>
             </div>
-            <div class="form-group col-span-2"><label>Website (Optional)</label><input type="text" class="form-control" formControlName="website"></div>
+            <div class="form-group col-span-2">
+              <label>Website *</label>
+              <input type="text" class="form-control" formControlName="website" placeholder="https://yourcompany.com">
+              <span class="form-error" *ngIf="orgForm.get('website')?.invalid">Required</span>
+            </div>
           </div>
-
           <button type="submit" class="btn-primary w-100 mt-6" [disabled]="!orgForm.valid || isLoading">Register</button>
         </form>
 
@@ -231,11 +257,12 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
 export class RegisterComponent {
   selectedRole: 'CANDIDATE' | 'INTERVIEWER' | 'ORG' = 'CANDIDATE';
   selectedFile: File | null = null;
-  
+  submitted = false;
+
   candidateForm: FormGroup;
   interviewerForm: FormGroup;
   orgForm: FormGroup;
-  
+
   isLoading = false;
   toastMessage = '';
   toastType = '';
@@ -256,8 +283,7 @@ export class RegisterComponent {
       highestQualification: ['', Validators.required],
       otherEducation: [''],
       skills: ['', Validators.required],
-      experience: [0],
-      previousWorkplaces: ['']
+      experienceDetails: ['', Validators.required]
     });
 
     this.candidateForm.get('highestQualification')?.valueChanges.subscribe(val => {
@@ -277,9 +303,8 @@ export class RegisterComponent {
       phone: ['', [Validators.required, Validators.pattern(this.phonePattern)]],
       aadhaar: ['', [Validators.required, Validators.pattern(this.aadhaarPattern)]],
       skills: ['', Validators.required],
-      experience: [0, [Validators.required, Validators.min(0)]],
-      currentOrganization: [''],
-      previousWorkplaces: ['']
+      currentOrganization: ['', Validators.required],
+      experienceDetails: ['', Validators.required]
     });
 
     this.orgForm = this.fb.group({
@@ -289,7 +314,7 @@ export class RegisterComponent {
       contactPhone: ['', [Validators.required, Validators.pattern(this.phonePattern)]],
       address: ['', Validators.required],
       industryType: ['', Validators.required],
-      website: [''],
+      website: ['', Validators.required],
       contactPerson: ['', Validators.required]
     });
   }
@@ -302,34 +327,39 @@ export class RegisterComponent {
 
   onFileSelected(event: any) {
     const file = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-    }
+    if (file) this.selectedFile = file;
   }
 
   selectRole(role: 'CANDIDATE' | 'INTERVIEWER' | 'ORG') {
     this.selectedRole = role;
+    this.submitted = false;
+    this.selectedFile = null;
   }
 
   hasError(form: FormGroup, field: string) {
-    const control = form.get(field);
-    return control?.invalid;
+    return form.get(field)?.invalid;
   }
 
   onSubmit(form: FormGroup) {
+    this.submitted = true;
     if (form.valid) {
       this.isLoading = true;
       let req$: any;
 
       if (this.selectedRole === 'CANDIDATE' || this.selectedRole === 'INTERVIEWER') {
+        // Map experienceDetails textarea to fields the backend expects
+        const formValue = { ...form.value };
+        formValue.previousWorkplaces = formValue.experienceDetails;
+        formValue.experience = 0;
+        delete formValue.experienceDetails;
+
         const formData = new FormData();
         if (this.selectedFile) formData.append('resume', this.selectedFile);
-        
-        const blob = new Blob([JSON.stringify(form.value)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(formValue)], { type: 'application/json' });
         formData.append(this.selectedRole === 'CANDIDATE' ? 'candidateData' : 'interviewerData', blob);
-        
-        req$ = this.selectedRole === 'CANDIDATE' 
-          ? this.authService.registerCandidate(formData) 
+
+        req$ = this.selectedRole === 'CANDIDATE'
+          ? this.authService.registerCandidate(formData)
           : this.authService.registerInterviewer(formData);
       } else {
         req$ = this.authService.registerOrganization(form.value);
@@ -338,7 +368,7 @@ export class RegisterComponent {
       req$.subscribe({
         next: (res: any) => {
           this.isLoading = false;
-          this.showToast('Registration successful! Please login pending admin appproval.', 'success');
+          this.showToast('Registration successful! Please login pending admin approval.', 'success');
           setTimeout(() => this.router.navigate(['/login']), 2000);
         },
         error: (err: any) => {

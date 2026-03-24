@@ -41,7 +41,7 @@ public class ProfileController {
     // ORG viewing an INTERVIEWER (e.g., when assigning)
     @PreAuthorize("hasRole('ORG')")
     @GetMapping("/interviewer/{interviewerId}")
-    public ResponseEntity<Interviewer> getInterviewerById(@PathVariable Long interviewerId) {
+    public ResponseEntity<Interviewer> getInterviewerById(@PathVariable("interviewerId") Long interviewerId) {
         return ResponseEntity.ok(profileService.getInterviewerProfile(interviewerId));
     }
 

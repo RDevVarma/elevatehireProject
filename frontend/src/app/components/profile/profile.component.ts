@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { DataService } from '../../core/services/data.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-profile',
@@ -95,7 +96,7 @@ export class ProfileComponent implements OnInit {
   profileForm: FormGroup;
   isSaving = false;
 
-  constructor(private authService: AuthService, private dataService: DataService, private fb: FormBuilder) {
+  constructor(private authService: AuthService, private dataService: DataService, private fb: FormBuilder, private toastService: ToastService) {
     this.profileForm = this.fb.group({});
   }
 
@@ -145,12 +146,12 @@ export class ProfileComponent implements OnInit {
     this.dataService.updateProfile(this.getRolePath(), this.profileForm.value).subscribe({
       next: (res) => {
         this.isSaving = false;
-        alert('Profile updated successfully!');
+        this.toastService.success('Profile updated successfully!');
         this.profileData = res;
       },
       error: () => {
         this.isSaving = false;
-        alert('Failed to update profile.');
+        this.toastService.error('Failed to update profile.');
       }
     });
   }

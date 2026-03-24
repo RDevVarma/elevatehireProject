@@ -28,6 +28,7 @@ export class DataService {
   getJobInvitationsSent(jobId: number): Observable<any> { return this.http.get(`${this.apiInvitations}/job/${jobId}`); }
   getMyInvitations(): Observable<any> { return this.http.get(`${this.apiInvitations}/my-invites`); }
   respondToInvitation(invitationId: number, accept: boolean): Observable<any> { return this.http.post(`${this.apiInvitations}/${invitationId}/respond?accept=${accept}`, {}); }
+  retrieveInvitation(invitationId: number): Observable<any> { return this.http.delete(`${this.apiInvitations}/${invitationId}/retrieve`); }
 
   // Application APIs
   applyForJob(jobId: number): Observable<any> { return this.http.post(`${this.apiApps}/apply/${jobId}`, {}); }

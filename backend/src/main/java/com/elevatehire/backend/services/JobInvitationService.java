@@ -60,6 +60,18 @@ public class JobInvitationService {
     }
 
     @Transactional
+    public void retrieveInvitation(Long orgUserId, Long invitationId) {
+        JobInvitation invitation = invitationRepository.findById(invitationId)
+                .orElseThrow(() -> new RuntimeException("Invitation not found"));
+
+        if (!invitation.getJob().getOrganization().getUser().getId().equals(orgUserId)) {
+            throw new RuntimeException("Not authorized to retrieve this invitation");
+        }
+
+        invitationRepository.delete(invitation);
+    }
+
+    @Transactional
     public JobInvitation respondToInvitation(Long interviewerUserId, Long invitationId, boolean accept) {
         JobInvitation invitation = invitationRepository.findById(invitationId)
                 .orElseThrow(() -> new RuntimeException("Invitation not found"));

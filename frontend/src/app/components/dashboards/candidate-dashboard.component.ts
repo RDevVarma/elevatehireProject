@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
 // ... (some lines skipped, but wait, I must provide accurate targets)
@@ -109,7 +110,7 @@ export class CandidateDashboardComponent implements OnInit {
   applications: any[] = [];
   interviews: any[] = [];
 
-  constructor(private dataService: DataService, public authService: AuthService) {}
+  constructor(private dataService: DataService, public authService: AuthService, private toastService: ToastService) {}
 
   ngOnInit() {
     this.loadJobs();
@@ -140,12 +141,12 @@ export class CandidateDashboardComponent implements OnInit {
   apply(jobId: number) {
     this.dataService.applyForJob(jobId).subscribe({
       next: () => {
-        alert('Successfully applied to job!');
+        this.toastService.success('Successfully applied to job!');
         this.loadApplications();
         this.activeTab = 'MY_APPLICATIONS';
       },
       error: (err) => {
-        alert(err.error?.message || 'Error occurred while applying.');
+        this.toastService.error(err.error?.message || 'Error occurred while applying.');
       }
     });
   }

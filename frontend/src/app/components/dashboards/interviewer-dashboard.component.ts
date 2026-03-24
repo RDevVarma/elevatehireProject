@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-interviewer-dashboard',
@@ -169,7 +170,7 @@ export class InterviewerDashboardComponent implements OnInit {
   feedbackInterviewId: number | null = null;
   feedbackForm: FormGroup;
 
-  constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService) {
+  constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService, private toastService: ToastService) {
     this.scheduleForm = this.fb.group({
       interviewDate: ['', Validators.required],
       interviewTime: ['', Validators.required],
@@ -211,7 +212,7 @@ export class InterviewerDashboardComponent implements OnInit {
 
   respondToInvite(invitationId: number, accept: boolean) {
     this.dataService.respondToInvitation(invitationId, accept).subscribe(res => {
-      alert(accept ? 'Invitation Accepted!' : 'Invitation Declined.');
+      accept ? this.toastService.success('Invitation Accepted!') : this.toastService.info('Invitation Declined.');
       this.loadInvitations();
       if (accept) {
         // Automatically assigned to job, so we might have new candidates
@@ -236,7 +237,7 @@ export class InterviewerDashboardComponent implements OnInit {
   scheduleInterview() {
     if (this.scheduleForm.valid && this.scheduleAppId) {
       this.dataService.scheduleInterview(this.scheduleAppId, this.scheduleForm.value).subscribe(res => {
-        alert('Interview Scheduled and Invite Sent!');
+        this.toastService.success('Interview Scheduled and Invite Sent!');
         this.scheduleAppId = null;
         this.loadApplications();
         this.loadInterviews();
@@ -252,7 +253,7 @@ export class InterviewerDashboardComponent implements OnInit {
   submitFeedback() {
     if (this.feedbackForm.valid && this.feedbackInterviewId) {
       this.dataService.submitFeedback(this.feedbackInterviewId, this.feedbackForm.value).subscribe(res => {
-        alert('Candidate evaluation submitted successfully!');
+        this.toastService.success('Candidate evaluation submitted successfully!');
         this.feedbackInterviewId = null;
         this.loadInterviews();
         this.loadApplications(); // Updates status in the other tab too

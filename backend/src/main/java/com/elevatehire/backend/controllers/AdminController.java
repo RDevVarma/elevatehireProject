@@ -12,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -20,8 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/admin")
-@CrossOrigin(origins = "http://localhost:4200")
-@Transactional
+@CrossOrigin(origins = "http://localhost:4200", allowedHeaders = "*",
+        methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE,
+                   RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.OPTIONS})
 public class AdminController {
 
     @Autowired
@@ -35,6 +38,9 @@ public class AdminController {
 
     @Autowired
     private OrganizationRepository organizationRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @GetMapping("/pending-users")
     public ResponseEntity<List<PendingUserDto>> getPendingUsers() {
@@ -91,6 +97,7 @@ public class AdminController {
     }
 
     @PostMapping("/approve-user/{userId}")
+    @Transactional
     public ResponseEntity<?> approveUser(@PathVariable("userId") Long userId) {
         System.out.println("Approving user with ID: " + userId);
         return userRepository.findById(userId).map(user -> {
@@ -106,22 +113,46 @@ public class AdminController {
     }
 
     @DeleteMapping("/reject-user/{userId}")
+    @Transactional
     public ResponseEntity<?> rejectUser(@PathVariable("userId") Long userId) {
         System.out.println("Rejecting user with ID: " + userId);
-        return userRepository.findById(userId).map(user -> {
-            System.out.println("User found for rejection: " + user.getEmail());
-            // Repositories should have cascading or manual delete
-            if (user.getRole().name().equals("CANDIDATE")) candidateRepository.deleteById(userId);
-            else if (user.getRole().name().equals("INTERVIEWER")) interviewerRepository.deleteById(userId);
-            else if (user.getRole().name().equals("ORG")) organizationRepository.deleteById(userId);
-            
+        try {
+            User user = userRepository.findById(userId).orElse(null);
+            if (user == null) {
+                System.out.println("User not found for rejection: " + userId);
+                return ResponseEntity.notFound().build();
+            }
+
+            String role = user.getRole().name();
+            System.out.println("User role: " + role + ", email: " + user.getEmail());
+
+            // Delete profile-specific record first, then the user
+            if (role.equals("CANDIDATE")) {
+                candidateRepository.findById(userId).ifPresent(c -> {
+                    candidateRepository.delete(c);
+                    entityManager.flush();
+                });
+            } else if (role.equals("INTERVIEWER")) {
+                interviewerRepository.findById(userId).ifPresent(i -> {
+                    interviewerRepository.delete(i);
+                    entityManager.flush();
+                });
+            } else if (role.equals("ORG")) {
+                organizationRepository.findById(userId).ifPresent(o -> {
+                    organizationRepository.delete(o);
+                    entityManager.flush();
+                });
+            }
+
             userRepository.delete(user);
             System.out.println("User rejected and deleted successfully.");
             return ResponseEntity.ok(new MessageResponse("User rejected and deleted successfully"));
-        }).orElseGet(() -> {
-            System.out.println("User not found for rejection: " + userId);
-            return ResponseEntity.notFound().build();
-        });
+
+        } catch (Exception e) {
+            System.out.println("ERROR rejecting user: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(new MessageResponse("Failed to reject user: " + e.getMessage()));
+        }
     }
 
     @GetMapping("/resume/{userId}")
