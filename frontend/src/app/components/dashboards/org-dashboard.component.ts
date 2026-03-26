@@ -65,7 +65,7 @@ import { ToastService } from '../../core/services/toast.service';
           </div>
           <div class="mt-4" style="font-size: 14px; border-top: 1px solid var(--glass-border); padding-top: 10px;">
             <strong>Skills:</strong> {{job.requiredSkills}} <br>
-            <strong>Deadline:</strong> {{job.deadline | date:'medium'}}
+            <strong>Deadline:</strong> {{job.deadline | date:'dd/MM/yyyy'}}
           </div>
         </div>
       </div>
@@ -84,7 +84,7 @@ import { ToastService } from '../../core/services/toast.service';
           </div>
           <div class="mt-4" style="font-size: 14px; border-top: 1px solid var(--glass-border); padding-top: 10px;">
             <strong>Skills:</strong> {{job.requiredSkills}} <br>
-            <strong>Deadline:</strong> {{job.deadline | date:'medium'}}
+            <strong>Deadline:</strong> {{job.deadline | date:'dd/MM/yyyy'}}
           </div>
         </div>
       </div>
@@ -106,11 +106,20 @@ import { ToastService } from '../../core/services/toast.service';
                 </p>
               </div>
               <div style="text-align: right;">
+                <span style="display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Rec:</span>
                 <span class="badge" [ngClass]="{
                   'badge-success': fb.recommendation === 'SELECTED',
                   'badge-danger': fb.recommendation === 'REJECTED',
                   'badge-warning': fb.recommendation === 'HOLD'
-                }" style="font-size: 14px; padding: 6px 12px; display: inline-block; margin-bottom: 10px;">{{fb.recommendation}}</span>
+                }" style="font-size: 13px; padding: 4px 10px; display: inline-block;">{{fb.recommendation}}</span>
+                
+                <div *ngIf="fb.application?.status !== 'INTERVIEW_COMPLETED'" class="mt-2 text-right">
+                  <span style="font-size: 11px; text-transform: uppercase; color: var(--warning); display: block; margin-bottom: 4px;">Final Decision:</span>
+                  <span class="badge" [ngClass]="{
+                    'badge-success': fb.application?.status === 'SELECTED',
+                    'badge-danger': fb.application?.status === 'REJECTED'
+                  }" style="font-size: 13px; padding: 4px 10px;">{{fb.application?.status}}</span>
+                </div>
                 <br>
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
                   <button class="btn-primary" style="font-size: 12px; padding: 5px 15px;" *ngIf="fb.application?.status === 'INTERVIEW_COMPLETED'" (click)="updateAppStatus(fb.application?.id, 'SELECTED')">Approve Selection</button>
@@ -167,17 +176,12 @@ import { ToastService } from '../../core/services/toast.service';
         <!-- Search and Invite Interviewers -->
         <div class="glass-card mb-4" style="border: 1px solid var(--primary);">
           <h4 class="mb-4">Invite Interviewers</h4>
-          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-            <input type="text" class="form-control" placeholder="Search by Tech Stack (e.g. Java)" [(ngModel)]="searchSkill">
-            <button class="btn-primary" (click)="searchInterviewers()">Search</button>
-            <button class="btn-outline" (click)="searchSkill = ''; searchInterviewers()">View All</button>
-          </div>
           
           <div *ngIf="allInterviewers.length === 0" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
             No interviewers available. Interviewers need to register and be approved first.
           </div>
           <div *ngIf="allInterviewers.length > 0">
-            <div class="glass-card mt-2" *ngFor="let intv of searchResults.length > 0 ? searchResults : allInterviewers" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; margin-bottom: 10px; background: rgba(255,255,255,0.05);">
+            <div class="glass-card mt-2" *ngFor="let intv of allInterviewers" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; margin-bottom: 10px; background: rgba(255,255,255,0.05);">
               <div>
                 <strong>{{intv.name}}</strong><br>
                 <span style="font-size: 13px; color: var(--text-muted);">Tech Stack: {{intv.skills}} | Exp: {{intv.experience}} yrs</span>
@@ -185,7 +189,6 @@ import { ToastService } from '../../core/services/toast.service';
               <button class="btn-primary" style="padding: 5px 15px; font-size: 13px;" (click)="sendInvite(intv.userId)">Send Invite</button>
             </div>
           </div>
-          <p *ngIf="searchResults.length === 0 && searchSkill.length > 0" style="font-size: 13px; color: var(--danger);">No interviewers found with that skill.</p>
 
           <h5 class="mt-4 mb-4">Sent Invitations</h5>
           <div *ngIf="sentInvitations.length === 0" style="font-size: 13px; color: var(--text-muted);">No invitations sent yet.</div>
@@ -206,8 +209,15 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="glass-card mb-4" *ngFor="let app of selectedApplications">
           <div style="display: flex; justify-content: space-between;">
             <div>
-              <h4 style="margin: 0;">{{app.candidate.name}} (ID: {{app.candidate.user.id}})</h4>
-              <p style="font-size: 13px; color: var(--text-muted);">Status: <span class="badge badge-info">{{app.status}}</span></p>
+               <h4 style="margin: 0;">{{app.candidate.name}} (ID: {{app.candidate.user.id}})</h4>
+               <p style="font-size: 13px; color: var(--text-muted); margin-top: 5px;">
+                 Status: 
+                 <span class="badge" [ngClass]="{
+                   'badge-success': app.status === 'SELECTED',
+                   'badge-danger': app.status === 'REJECTED',
+                   'badge-info': app.status === 'APPLIED' || app.status.includes('INTERVIEW')
+                 }">{{app.status.replace('_', ' ')}}</span>
+               </p>
               <p style="font-size: 13px;">Assigned Interviewer: {{app.assignedInterviewer ? app.assignedInterviewer.name : 'Unassigned'}}</p>
             </div>
             <div>
@@ -248,7 +258,7 @@ import { ToastService } from '../../core/services/toast.service';
               </div>
               
               <div style="text-align: right; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
-                <strong>Final Recommendation: </strong> 
+                <span class="mr-2" style="font-size: 14px; opacity: 0.8;">Interviewer Recommendation:</span> 
                 <span class="badge" [ngClass]="{
                   'badge-success': fb.recommendation === 'SELECTED',
                   'badge-danger': fb.recommendation === 'REJECTED',
@@ -296,8 +306,6 @@ export class OrgDashboardComponent implements OnInit {
   selectedJob: any = null;
   selectedApplications: any[] = [];
   showAssignSection = false;
-  searchSkill: string = '';
-  searchResults: any[] = [];
   allInterviewers: any[] = [];
   sentInvitations: any[] = [];
   feedbackAppId: number | null = null;
@@ -362,12 +370,10 @@ export class OrgDashboardComponent implements OnInit {
     this.activeTab = 'JOB_DETAILS';
     this.showAssignSection = false;
     this.feedbackAppId = null;
-    this.searchSkill = '';
-    this.searchResults = [];
     this.allInterviewers = [];
     this.loadApplications(job.id);
     this.loadSentInvitations(job.id);
-    this.searchInterviewers(); // Auto-load all interviewers
+    this.loadAvailableInterviewers(); // Auto-load all interviewers
   }
 
   revokeInterviewer(interviewerId: number) {
@@ -400,22 +406,16 @@ export class OrgDashboardComponent implements OnInit {
     });
   }
 
-  searchInterviewers() {
-    const skill = this.searchSkill.trim();
-    this.dataService.searchInterviewers(skill).subscribe((res: any[]) => {
-      if (skill === '') {
-        this.allInterviewers = res;
-        this.searchResults = [];
-      } else {
-        this.searchResults = res;
-      }
+  loadAvailableInterviewers() {
+    this.dataService.searchInterviewers('').subscribe((res: any[]) => {
+      this.allInterviewers = res;
     });
   }
 
   sendInvite(interviewerUserId: number) {
     if (this.selectedJob) {
       if (this.selectedApplications.length === 0) {
-        this.toastService.error('Cannot send invite: wait for students to apply first.');
+        this.toastService.error('Cannot send invite: wait for candidates to apply first.');
         return;
       }
       this.dataService.sendJobInvitation(this.selectedJob.id, interviewerUserId).subscribe({

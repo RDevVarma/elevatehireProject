@@ -21,18 +21,8 @@ import { RouterModule } from '@angular/router';
             <a routerLink="/login" class="btn-outline hero-btn">Login to Dashboard</a>
           </div>
         </div>
-        <div class="hero-image-placeholder">
-          <!-- Abstract Graphic Representation -->
-          <div class="glass-orb orb-1"></div>
-          <div class="glass-orb orb-2"></div>
-          <div class="glass-orb orb-3"></div>
-          <div class="mockup-card">
-            <div class="mockup-header"></div>
-            <div class="mockup-line w-75"></div>
-            <div class="mockup-line w-50"></div>
-            <div class="mockup-line w-100 mt-md"></div>
-            <div class="mockup-line w-80"></div>
-          </div>
+        <div class="hero-image-container">
+          <img src="assets/images/ai-hero.png" alt="Online Interview" class="hero-image animate-in" style="width: 100%; max-width: 600px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 1px solid var(--glass-border);">
         </div>
       </section>
 
@@ -60,10 +50,6 @@ import { RouterModule } from '@angular/router';
         </div>
       </section>
       
-      <!-- Footer -->
-      <footer class="landing-footer text-center mt-12 glass-card">
-        <p>&copy; 2024 ElevateHire Systems. Empowering the future of tech recruitment.</p>
-      </footer>
     </div>
   `,
   styles: [`
@@ -77,18 +63,10 @@ import { RouterModule } from '@angular/router';
     .hero-actions { display: flex; gap: 16px; }
     .hero-btn { padding: 16px 32px; font-size: 16px; font-weight: 600; border-radius: 8px; text-decoration: none; text-align: center; }
     
-    /* Hero Graphic */
-    .hero-image-placeholder { flex: 1; position: relative; height: 500px; display: flex; justify-content: center; align-items: center; }
-    .glass-orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; z-index: 0; }
-    .orb-1 { width: 300px; height: 300px; background: rgba(59, 130, 246, 0.4); top: 0; right: 20%; animation: float 6s ease-in-out infinite; }
-    .orb-2 { width: 250px; height: 250px; background: rgba(167, 139, 250, 0.4); bottom: 10%; left: 10%; animation: float 8s ease-in-out infinite reverse; }
-    .orb-3 { width: 200px; height: 200px; background: rgba(14, 165, 233, 0.3); bottom: 30%; right: 10%; animation: float 7s ease-in-out infinite 1s; }
-    
-    .mockup-card { position: relative; z-index: 2; width: 80%; background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transform: perspective(1000px) rotateY(-10deg) rotateX(5deg); transition: transform 0.5s; }
-    .mockup-card:hover { transform: perspective(1000px) rotateY(-5deg) rotateX(2deg); }
-    .mockup-header { height: 24px; width: 40%; background: rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 30px; }
-    .mockup-line { height: 12px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 16px; }
-    .w-100 { width: 100%; } .w-80 { width: 80%; } .w-75 { width: 75%; } .w-50 { width: 50%; } .mt-md { margin-top: 30px; }
+    /* Hero Image */
+    .hero-image-container { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; z-index: 5; }
+    .hero-image { transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .hero-image:hover { transform: scale(1.02) translateY(-10px); }
 
     /* Stats */
     .stats-section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 40px; text-align: center; margin-bottom: 60px; background: rgba(15, 23, 42, 0.4); border-top: 1px solid rgba(255,255,255,0.05); }
@@ -116,7 +94,6 @@ import { RouterModule } from '@angular/router';
     .mb-6 { margin-bottom: 24px; }
     .mb-10 { margin-bottom: 40px; }
     .mt-12 { margin-top: 60px; }
-    .landing-footer { padding: 30px; color: var(--text-muted); font-size: 14px; border-radius: 16px; margin-bottom: 20px; }
 
     @keyframes float {
       0% { transform: translateY(0px) scale(1); }

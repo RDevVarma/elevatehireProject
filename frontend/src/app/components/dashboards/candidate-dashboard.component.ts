@@ -36,13 +36,15 @@ import { ToastService } from '../../core/services/toast.service';
               <h3 style="margin-bottom: 5px;">{{job.title}} <span class="badge badge-success">New</span></h3>
               <p style="color: var(--text-muted); font-size: 14px;">🏢 {{job.organization?.name}} | 📍 {{job.location}} | 🎯 Exp: {{job.minExperience}} yrs</p>
             </div>
-            <button class="btn-primary" (click)="apply(job.id)">Apply Now</button>
+            <button class="btn-primary" [disabled]="hasApplied(job.id)" (click)="apply(job.id)">
+              {{ hasApplied(job.id) ? 'Applied' : 'Apply Now' }}
+            </button>
           </div>
           <div class="mt-4">
             <p>{{job.description}}</p>
             <div style="font-size: 14px; border-top: 1px solid var(--glass-border); padding-top: 10px; margin-top: 10px;">
               <strong>Skills Required:</strong> {{job.requiredSkills}} <br>
-              <strong>Deadline:</strong> {{job.deadline | date:'medium'}}
+              <strong>Deadline:</strong> {{job.deadline | date:'dd/MM/yyyy HH:mm'}}
             </div>
           </div>
         </div>
@@ -56,7 +58,7 @@ import { ToastService } from '../../core/services/toast.service';
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
               <h3 style="margin-bottom: 5px;">{{app.job?.title}} ({{app.job?.organization?.name}})</h3>
-              <p style="color: var(--text-muted); font-size: 14px;">Applied At: {{app.appliedAt | date:'medium'}}</p>
+              <p style="color: var(--text-muted); font-size: 14px;">Applied At: {{app.appliedAt | date:'dd/MM/yyyy HH:mm'}}</p>
             </div>
             <span class="badge" [ngClass]="{
               'badge-success': app.status === 'SELECTED',
@@ -77,7 +79,7 @@ import { ToastService } from '../../core/services/toast.service';
           <p style="color: var(--text-muted); font-size: 14px;">With: {{interview.interviewer?.name}}</p>
           
           <div class="mt-4" style="background: rgba(15, 23, 42, 0.4); border-radius: 8px; padding: 16px;">
-            <p><strong>📅 Date:</strong> {{interview.interviewDate}} <strong>🕒 Time:</strong> {{interview.interviewTime}}</p>
+            <p><strong>📅 Date:</strong> {{interview.interviewDate | date:'dd/MM/yyyy'}} <strong>🕒 Time:</strong> {{interview.interviewTime}}</p>
             <p><strong>🎥 Mode:</strong> {{interview.mode}}</p>
             <p *ngIf="interview.meetingLink"><strong>🔗 Link:</strong> <a [href]="getSafeLink(interview.meetingLink)" target="_blank" style="color: var(--primary);">Join Meeting</a></p>
             <div class="mt-4">
@@ -136,6 +138,10 @@ export class CandidateDashboardComponent implements OnInit {
 
   loadInterviews() {
     this.dataService.getCandidateInterviews().subscribe(res => this.interviews = res);
+  }
+
+  hasApplied(jobId: number): boolean {
+    return this.applications.some(app => app.job?.id === jobId);
   }
 
   apply(jobId: number) {

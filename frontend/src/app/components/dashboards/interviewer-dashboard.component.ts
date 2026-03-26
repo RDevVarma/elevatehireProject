@@ -40,6 +40,7 @@ import { ToastService } from '../../core/services/toast.service';
             <div>
               <h3 style="margin-bottom: 5px;">{{inv.job?.title}} <span class="badge" [ngClass]="{'badge-warning': inv.status === 'PENDING', 'badge-success': inv.status === 'ACCEPTED', 'badge-danger': inv.status === 'DECLINED'}">{{inv.status}}</span></h3>
               <p style="font-size: 14px; margin-bottom: 8px;">🏢 {{inv.job?.organization?.name}} | 📍 {{inv.job?.location}} | 🎯 Exp: {{inv.job?.minExperience}} yrs</p>
+              <p style="font-size: 13px; color: var(--warning); margin-bottom: 8px;">⏰ Application Deadline: {{inv.job?.deadline | date:'dd/MM/yyyy'}}</p>
               <p style="font-size: 14px; color: var(--text-muted);">{{inv.job?.description}}</p>
             </div>
             
@@ -60,7 +61,8 @@ import { ToastService } from '../../core/services/toast.service';
             <div>
               <h3 style="margin-bottom: 5px;">{{app.candidate?.name}} - <span style="font-size: 16px; color: var(--text-muted);">{{app.job?.title}}</span></h3>
               <p style="font-size: 14px; margin-bottom: 4px;">🎯 Tech Stack: {{app.candidate?.skills}} | ⏱ Exp: {{app.candidate?.experience}} yrs</p>
-              <p style="font-size: 14px; margin-bottom: 4px;">🎓 Qual: {{app.candidate?.highestQualification}} | 📱 Phone: {{app.candidate?.phone}}</p>
+               <p style="font-size: 14px; margin-bottom: 4px;">🎓 Qual: {{app.candidate?.highestQualification}} | 📱 Phone: {{app.candidate?.phone}}</p>
+               <p style="font-size: 13px; color: var(--warning);">⏰ Job Deadline: {{app.job?.deadline | date:'dd/MM/yyyy'}}</p>
             </div>
             
             <button class="btn-primary" *ngIf="app.status === 'APPLIED'" (click)="openScheduleModal(app)">Schedule Interview</button>
@@ -72,15 +74,8 @@ import { ToastService } from '../../core/services/toast.service';
             <h4 class="mb-4">Schedule Interview for {{app.candidate?.name}}</h4>
             <form [formGroup]="scheduleForm" (ngSubmit)="scheduleInterview()">
               <div class="form-grid">
-                <div class="form-group"><label>Date</label><input type="date" class="form-control" formControlName="interviewDate"></div>
+                <div class="form-group"><label>Date (Deadline: {{app.job?.deadline | date:'dd/MM/yyyy'}})</label><input type="date" class="form-control" formControlName="interviewDate" [min]="today" [max]="app.job?.deadline?.split('T')[0]"></div>
                 <div class="form-group"><label>Time</label><input type="time" class="form-control" formControlName="interviewTime"></div>
-                <div class="form-group">
-                  <label>Mode</label>
-                  <select class="form-control" formControlName="mode">
-                    <option value="Online">Online</option>
-                    <option value="In-person">In-person</option>
-                  </select>
-                </div>
                 <div class="form-group"><label>Meeting Link</label><input type="text" class="form-control" formControlName="meetingLink"></div>
               </div>
               <div style="display: flex; gap: 10px;">
@@ -100,7 +95,7 @@ import { ToastService } from '../../core/services/toast.service';
           <div style="display: flex; justify-content: space-between;">
             <div>
               <h3 style="margin-bottom: 5px;">Interview with {{interview.application?.candidate?.name}}</h3>
-              <p style="color: var(--text-muted); font-size: 14px;"><strong>📅</strong> {{interview.interviewDate}} at {{interview.interviewTime}} | <strong>Mode:</strong> {{interview.mode}}</p>
+              <p style="color: var(--text-muted); font-size: 14px;"><strong>📅</strong> {{interview.interviewDate | date:'dd/MM/yyyy'}} at {{interview.interviewTime}} | <strong>Mode:</strong> {{interview.mode}}</p>
             </div>
             <div *ngIf="interview.status === 'SCHEDULED'">
               <a [href]="getSafeLink(interview.meetingLink)" target="_blank" class="btn-outline" style="text-decoration:none; margin-right:8px;">Join Meeting</a>
@@ -154,7 +149,7 @@ import { ToastService } from '../../core/services/toast.service';
     .role-selector button.active { background: var(--primary); color: white; }
     .title-gradient { font-size: 28px; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .form-box { background: rgba(0,0,0,0.2); border: 1px solid var(--primary); border-radius: 12px; padding: 20px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 20px; }
   `]
 })
 export class InterviewerDashboardComponent implements OnInit {
@@ -166,6 +161,7 @@ export class InterviewerDashboardComponent implements OnInit {
   
   scheduleAppId: number | null = null;
   scheduleForm: FormGroup;
+  today: string;
 
   feedbackInterviewId: number | null = null;
   feedbackForm: FormGroup;
@@ -185,6 +181,9 @@ export class InterviewerDashboardComponent implements OnInit {
       overallAssessment: ['', Validators.required],
       recommendation: ['SELECTED', Validators.required]
     });
+
+    const now = new Date();
+    this.today = now.toISOString().split('T')[0];
   }
 
   ngOnInit() {
@@ -236,6 +235,26 @@ export class InterviewerDashboardComponent implements OnInit {
 
   scheduleInterview() {
     if (this.scheduleForm.valid && this.scheduleAppId) {
+      const selectedDate = new Date(this.scheduleForm.value.interviewDate);
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+      
+      if (selectedDate < todayDate) {
+        this.toastService.error('Cannot schedule interview in the past.');
+        return;
+      }
+
+      // Deadline validation
+      const application = this.applications.find(a => a.id === this.scheduleAppId);
+      if (application && application.job?.deadline) {
+        const deadlineDate = new Date(application.job.deadline);
+        deadlineDate.setHours(23, 59, 59, 999); // Allow all of the deadline day
+        if (selectedDate > deadlineDate) {
+          this.toastService.error(`Cannot schedule interview after the job deadline (${application.job.deadline.split('T')[0]}).`);
+          return;
+        }
+      }
+
       this.dataService.scheduleInterview(this.scheduleAppId, this.scheduleForm.value).subscribe(res => {
         this.toastService.success('Interview Scheduled and Invite Sent!');
         this.scheduleAppId = null;
