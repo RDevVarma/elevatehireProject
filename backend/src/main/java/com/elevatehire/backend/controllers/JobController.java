@@ -2,7 +2,7 @@ package com.elevatehire.backend.controllers;
 
 import com.elevatehire.backend.dto.JobRequest;
 import com.elevatehire.backend.dto.MessageResponse;
-import com.elevatehire.backend.entities.Interviewer;
+
 import com.elevatehire.backend.entities.Job;
 import com.elevatehire.backend.services.JobService;
 import com.elevatehire.backend.security.CustomUserDetails;
@@ -13,7 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Set;
+
 
 @RestController
 @RequestMapping("/api/jobs")

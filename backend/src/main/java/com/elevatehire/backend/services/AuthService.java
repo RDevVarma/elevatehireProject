@@ -80,6 +80,7 @@ public class AuthService {
         candidate.setPreviousWorkplaces(request.getPreviousWorkplaces());
         candidate.setOtherEducation(request.getOtherEducation());
         candidate.setResumePath(resumePath);
+        candidate.setLinkedinUrl(request.getLinkedinUrl());
         
         candidateRepository.save(candidate);
 
@@ -112,6 +113,7 @@ public class AuthService {
         interviewer.setCurrentOrganization(request.getCurrentOrganization());
         interviewer.setPreviousWorkplaces(request.getPreviousWorkplaces());
         interviewer.setResumePath(resumePath);
+        interviewer.setLinkedinUrl(request.getLinkedinUrl());
 
         interviewerRepository.save(interviewer);
 

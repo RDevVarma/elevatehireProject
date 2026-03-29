@@ -79,7 +79,8 @@ import { AuthService } from '../../core/services/auth.service';
             <div class="info-item" *ngIf="selectedUser.gender"><strong>Gender:</strong> {{ selectedUser.gender }}</div>
             <div class="info-item" *ngIf="selectedUser.highestQualification"><strong>Qualification:</strong> {{ selectedUser.highestQualification }}</div>
             <div class="info-item" *ngIf="selectedUser.industryType"><strong>Industry:</strong> {{ selectedUser.industryType }}</div>
-            <div class="info-item" *ngIf="selectedUser.website"><strong>Website:</strong> <a [href]="selectedUser.website" target="_blank">{{ selectedUser.website }}</a></div>
+            <div class="info-item" *ngIf="selectedUser.website"><strong>Website:</strong> <a [href]="formatUrl(selectedUser.website)" target="_blank">{{ selectedUser.website }}</a></div>
+            <div class="info-item" *ngIf="selectedUser.linkedinUrl"><strong>LinkedIn:</strong> <a [href]="formatUrl(selectedUser.linkedinUrl)" target="_blank">{{ selectedUser.linkedinUrl }}</a></div>
             <div class="info-item" *ngIf="selectedUser.contactPerson"><strong>Contact Person:</strong> {{ selectedUser.contactPerson }}</div>
           </div>
 
@@ -161,6 +162,14 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.fetchPendingUsers();
+  }
+
+  formatUrl(url: string): string {
+    if (!url) return '';
+    if (!/^https?:\/\//i.test(url)) {
+      return 'https://' + url;
+    }
+    return url;
   }
 
   getRoleBadgeClass(role: string) {

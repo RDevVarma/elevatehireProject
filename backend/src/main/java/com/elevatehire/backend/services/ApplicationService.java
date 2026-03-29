@@ -41,7 +41,9 @@ public class ApplicationService {
         application.setCandidate(candidate);
         application.setJob(job);
         
-        return applicationRepository.save(application);
+        application = applicationRepository.save(application);
+        distributeCandidatesForJob(jobId);
+        return application;
     }
 
     public List<Application> getCandidateApplications(Long candidateId) {
@@ -71,15 +73,15 @@ public class ApplicationService {
             return; // No interviewers to distribute to yet
         }
 
-        List<Application> unassignedApps = applicationRepository.findByJobId(jobId).stream()
-                .filter(a -> a.getAssignedInterviewer() == null)
+        List<Application> distributableApps = applicationRepository.findByJobId(jobId).stream()
+                .filter(a -> a.getStatus() == ApplicationStatus.APPLIED)
                 .toList();
 
         List<Interviewer> interviewers = new ArrayList<>(job.getAssignedInterviewers());
         int interviewerCount = interviewers.size();
 
-        for (int i = 0; i < unassignedApps.size(); i++) {
-            Application app = unassignedApps.get(i);
+        for (int i = 0; i < distributableApps.size(); i++) {
+            Application app = distributableApps.get(i);
             Interviewer assigned = interviewers.get(i % interviewerCount);
             app.setAssignedInterviewer(assigned);
             applicationRepository.save(app);

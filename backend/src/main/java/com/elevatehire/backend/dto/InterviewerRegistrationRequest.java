@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 @Data
 public class InterviewerRegistrationRequest {
     @NotBlank
+    @Pattern(regexp = "^[a-zA-Z\\s.]+$", message = "Name can only contain letters, spaces and dots")
     private String name;
 
     @NotBlank
@@ -37,4 +38,6 @@ public class InterviewerRegistrationRequest {
     private String currentOrganization;
 
     private String previousWorkplaces;
+
+    private String linkedinUrl;
 }

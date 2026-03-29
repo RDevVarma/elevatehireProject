@@ -19,6 +19,7 @@ public class PendingUserDto {
     private Integer experience;
     private String previousWorkplaces;
     private String resumePath;
+    private String linkedinUrl;
     
     // Candidate specific
     private String dob;

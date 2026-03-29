@@ -35,17 +35,17 @@ import { RouterModule } from '@angular/router';
           <div class="feature-card glass-card">
             <div class="feature-icon">🏢</div>
             <h3>For Organizations</h3>
-            <p>Post requisitions, auto-assign expert interviewers securely, and track candidate pipelines in real-time. Reduce time-to-hire by 40%.</p>
+            <p>Post requisitions, auto-assign expert interviewers securely, and track candidate pipelines in real-time.</p>
           </div>
           <div class="feature-card glass-card">
             <div class="feature-icon">🎯</div>
             <h3>For Interviewers</h3>
-            <p>Monetize your expertise. Access a steady stream of relevant candidate interviews, schedule flexibly, and submit structured feedback.</p>
+            <p>Access a steady stream of relevant candidate interviews, schedule flexibly, and submit structured feedback.</p>
           </div>
           <div class="feature-card glass-card">
             <div class="feature-icon">🚀</div>
             <h3>For Candidates</h3>
-            <p>Apply to top tech giants with a single profile. Track your application status, receive automated meeting links, and get hired faster.</p>
+            <p>Apply to top companies with a single profile. Track your application status, receive automated meeting links, and get hired faster.</p>
           </div>
         </div>
       </section>
@@ -113,4 +113,4 @@ import { RouterModule } from '@angular/router';
     }
   `]
 })
-export class LandingPageComponent {}
+export class LandingPageComponent { }

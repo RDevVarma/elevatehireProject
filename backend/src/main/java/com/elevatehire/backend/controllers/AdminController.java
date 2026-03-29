@@ -63,6 +63,7 @@ public class AdminController {
                         dto.setExperience(c.getExperience());
                         dto.setPreviousWorkplaces(c.getPreviousWorkplaces());
                         dto.setResumePath(c.getResumePath());
+                        dto.setLinkedinUrl(c.getLinkedinUrl());
                     });
                 } else if (u.getRole().name().equals("INTERVIEWER")) {
                     interviewerRepository.findById(u.getId()).ifPresent(i -> {
@@ -75,6 +76,7 @@ public class AdminController {
                         dto.setCurrentOrganization(i.getCurrentOrganization());
                         dto.setPreviousWorkplaces(i.getPreviousWorkplaces());
                         dto.setResumePath(i.getResumePath());
+                        dto.setLinkedinUrl(i.getLinkedinUrl());
                     });
                 } else if (u.getRole().name().equals("ORG")) {
                     organizationRepository.findById(u.getId()).ifPresent(o -> {

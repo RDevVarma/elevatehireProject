@@ -32,5 +32,6 @@ public class OrgRegistrationRequest {
     private String website;
 
     @NotBlank
+    @Pattern(regexp = "^[a-zA-Z\\s.]+$", message = "Contact person name can only contain letters, spaces and dots")
     private String contactPerson;
 }

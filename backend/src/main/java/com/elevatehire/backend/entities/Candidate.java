@@ -53,4 +53,7 @@ public class Candidate {
 
     @Column(name = "resume_path")
     private String resumePath;
+
+    @Column(name = "linkedin_url")
+    private String linkedinUrl;
 }

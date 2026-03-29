@@ -12,7 +12,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
   if (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) {
     age--;
   }
-  if (age < 18 || age > 110) {
+  if (age <= 18 || age >= 70) {
     return { invalidAge: true };
   }
   return null;
@@ -48,7 +48,8 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Full Name *</label>
               <input type="text" class="form-control" formControlName="name">
-              <span class="form-error" *ngIf="hasError(candidateForm, 'name')">Name is required</span>
+              <span class="form-error" *ngIf="candidateForm.get('name')?.hasError('required') && candidateForm.get('name')?.touched">Name is required</span>
+              <span class="form-error" *ngIf="candidateForm.get('name')?.hasError('pattern') && candidateForm.get('name')?.touched">Name can only contain letters and spaces</span>
             </div>
             <div class="form-group">
               <label>Email Address *</label>
@@ -63,7 +64,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Phone Number *</label>
               <input type="text" class="form-control" formControlName="phone">
-              <span class="form-error" *ngIf="candidateForm.get('phone')?.invalid">Must be exactly 10 digits &amp; start with 7, 8, or 9</span>
+              <span class="form-error" *ngIf="candidateForm.get('phone')?.invalid">Must be exactly 10 digits &amp; start with 6, 7, 8, or 9</span>
             </div>
             <div class="form-group">
               <label>Aadhaar Number *</label>
@@ -73,7 +74,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Date of Birth *</label>
               <input type="date" class="form-control" formControlName="dob">
-              <span class="form-error" *ngIf="candidateForm.get('dob')?.invalid">Age must be between 18 and 110</span>
+              <span class="form-error" *ngIf="candidateForm.get('dob')?.invalid">Age must be > 18 and < 70</span>
             </div>
             <div class="form-group">
               <label>Gender *</label>
@@ -108,6 +109,10 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
               <input type="text" class="form-control" formControlName="skills" placeholder="Java, Spring Boot, React...">
               <span class="form-error" *ngIf="candidateForm.get('skills')?.invalid">Tech Stack is required</span>
             </div>
+            <div class="form-group">
+              <label>LinkedIn / Profile URL</label>
+              <input type="text" class="form-control" formControlName="linkedinUrl" placeholder="https://linkedin.com/in/username">
+            </div>
             <div class="form-group col-span-2">
               <label>Experience Details * <span style="font-size:12px;color:var(--text-muted);">(years of experience, previous employers and roles)</span></label>
               <textarea class="form-control" rows="4" formControlName="experienceDetails"
@@ -128,7 +133,8 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Full Name *</label>
               <input type="text" class="form-control" formControlName="name">
-              <span class="form-error" *ngIf="interviewerForm.get('name')?.invalid">Required</span>
+              <span class="form-error" *ngIf="interviewerForm.get('name')?.hasError('required') && interviewerForm.get('name')?.touched">Name is required</span>
+              <span class="form-error" *ngIf="interviewerForm.get('name')?.hasError('pattern') && interviewerForm.get('name')?.touched">Name can only contain letters and spaces</span>
             </div>
             <div class="form-group">
               <label>Email *</label>
@@ -143,7 +149,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Phone *</label>
               <input type="text" class="form-control" formControlName="phone">
-              <span class="form-error" *ngIf="interviewerForm.get('phone')?.invalid">Must be exactly 10 digits &amp; start with 7, 8, or 9</span>
+              <span class="form-error" *ngIf="interviewerForm.get('phone')?.invalid">Must be exactly 10 digits &amp; start with 6, 7, 8, or 9</span>
             </div>
             <div class="form-group">
               <label>Aadhaar *</label>
@@ -154,6 +160,10 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
               <label>Tech Stack / Expertise *</label>
               <input type="text" class="form-control" formControlName="skills" placeholder="Java, Python, System Design...">
               <span class="form-error" *ngIf="interviewerForm.get('skills')?.invalid">Required</span>
+            </div>
+            <div class="form-group">
+              <label>LinkedIn / Profile URL</label>
+              <input type="text" class="form-control" formControlName="linkedinUrl" placeholder="https://linkedin.com/in/username">
             </div>
             <div class="form-group col-span-2">
               <label>Current Organization *</label>
@@ -180,7 +190,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Organization Name *</label>
               <input type="text" class="form-control" formControlName="name">
-              <span class="form-error" *ngIf="orgForm.get('name')?.invalid">Required</span>
+              <span class="form-error" *ngIf="orgForm.get('name')?.hasError('required') && orgForm.get('name')?.touched">Required</span>
             </div>
             <div class="form-group">
               <label>Company Email *</label>
@@ -195,7 +205,7 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Contact Phone *</label>
               <input type="text" class="form-control" formControlName="contactPhone">
-              <span class="form-error" *ngIf="orgForm.get('contactPhone')?.invalid">Must be exactly 10 digits &amp; start with 7, 8, or 9</span>
+              <span class="form-error" *ngIf="orgForm.get('contactPhone')?.invalid">Must be exactly 10 digits &amp; start with 6, 7, 8, or 9</span>
             </div>
             <div class="form-group">
               <label>Industry Type *</label>
@@ -205,7 +215,8 @@ function dobValidator(control: AbstractControl): ValidationErrors | null {
             <div class="form-group">
               <label>Contact Person *</label>
               <input type="text" class="form-control" formControlName="contactPerson">
-              <span class="form-error" *ngIf="orgForm.get('contactPerson')?.invalid">Required</span>
+              <span class="form-error" *ngIf="orgForm.get('contactPerson')?.hasError('required') && orgForm.get('contactPerson')?.touched">Required</span>
+              <span class="form-error" *ngIf="orgForm.get('contactPerson')?.hasError('pattern') && orgForm.get('contactPerson')?.touched">Contact person name can only contain letters and spaces</span>
             </div>
             <div class="form-group col-span-2">
               <label>Address *</label>
@@ -268,12 +279,13 @@ export class RegisterComponent {
   toastType = '';
 
   passwordPattern = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[a-zA-Z\\d\\S]{8,}$';
-  phonePattern = '^[7-9]\\d{9}$';
+  phonePattern = '^[6-9]\\d{9}$';
   aadhaarPattern = '^\\d{12}$';
+  namePattern = '^[a-zA-Z\\s.]+$';
 
   constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
     this.candidateForm = this.fb.group({
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.pattern(this.namePattern)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.pattern(this.passwordPattern)]],
       phone: ['', [Validators.required, Validators.pattern(this.phonePattern)]],
@@ -283,7 +295,8 @@ export class RegisterComponent {
       highestQualification: ['', Validators.required],
       otherEducation: [''],
       skills: ['', Validators.required],
-      experienceDetails: ['', Validators.required]
+      experienceDetails: ['', Validators.required],
+      linkedinUrl: ['']
     });
 
     this.candidateForm.get('highestQualification')?.valueChanges.subscribe(val => {
@@ -297,14 +310,15 @@ export class RegisterComponent {
     });
 
     this.interviewerForm = this.fb.group({
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.pattern(this.namePattern)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.pattern(this.passwordPattern)]],
       phone: ['', [Validators.required, Validators.pattern(this.phonePattern)]],
       aadhaar: ['', [Validators.required, Validators.pattern(this.aadhaarPattern)]],
       skills: ['', Validators.required],
       currentOrganization: ['', Validators.required],
-      experienceDetails: ['', Validators.required]
+      experienceDetails: ['', Validators.required],
+      linkedinUrl: ['']
     });
 
     this.orgForm = this.fb.group({
@@ -315,7 +329,7 @@ export class RegisterComponent {
       address: ['', Validators.required],
       industryType: ['', Validators.required],
       website: ['', Validators.required],
-      contactPerson: ['', Validators.required]
+      contactPerson: ['', [Validators.required, Validators.pattern(this.namePattern)]]
     });
   }
 

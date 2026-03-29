@@ -186,7 +186,9 @@ import { ToastService } from '../../core/services/toast.service';
                 <strong>{{intv.name}}</strong><br>
                 <span style="font-size: 13px; color: var(--text-muted);">Tech Stack: {{intv.skills}} | Exp: {{intv.experience}} yrs</span>
               </div>
-              <button class="btn-primary" style="padding: 5px 15px; font-size: 13px;" (click)="sendInvite(intv.userId)">Send Invite</button>
+              <button class="btn-primary" style="padding: 5px 15px; font-size: 13px;" [disabled]="isInvited(intv.userId)" (click)="sendInvite(intv.userId)">
+                {{ isInvited(intv.userId) ? 'Invited' : 'Send Invite' }}
+              </button>
             </div>
           </div>
 
@@ -474,5 +476,22 @@ export class OrgDashboardComponent implements OnInit {
       },
       error: (err) => this.toastService.error('Failed to delete job: ' + (err.error?.message || 'Unknown error'))
     });
+  }
+  
+  isInvited(interviewerUserId: number): boolean {
+    if (!this.selectedJob) return false;
+    
+    // Check sent invitations (Pending or Accepted)
+    const hasPendingOrAcceptedInvite = this.sentInvitations.some(inv => 
+      inv.interviewer.userId === interviewerUserId && 
+      (inv.status === 'PENDING' || inv.status === 'ACCEPTED')
+    );
+    
+    // Check already assigned interviewers
+    const isAlreadyAssigned = this.selectedJob.assignedInterviewers?.some((i: any) => 
+      i.userId === interviewerUserId
+    );
+    
+    return hasPendingOrAcceptedInvite || isAlreadyAssigned;
   }
 }
