@@ -91,63 +91,72 @@ import { ToastService } from '../../core/services/toast.service';
 
       <!-- VIEW FEEDBACK TAB -->
       <div *ngIf="activeTab === 'VIEW_FEEDBACK'" class="jobs-list animate-in">
-        <div *ngIf="completedInterviews.length === 0" class="glass-card text-center" style="font-style: italic; color: var(--text-muted);">
+        <div *ngIf="getGroupedKeys().length === 0" class="glass-card text-center" style="font-style: italic; color: var(--text-muted);">
           No candidate feedback available yet.
         </div>
         
-        <div class="glass-card mb-4" *ngFor="let fb of completedInterviews">
-          <div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-              <div>
-                <h4 style="margin: 0; color: var(--primary); font-size: 20px;">Candidate: {{fb.application?.candidate?.name}}</h4>
-                <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-muted);">
-                  Role: <strong>{{fb.application?.job?.title}}</strong> <br>
-                  Tech Stack: <span style="color: #fff;">{{fb.application?.candidate?.skills}}</span>
-                </p>
-              </div>
-              <div style="text-align: right;">
-                <span style="display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Rec:</span>
-                <span class="badge" [ngClass]="{
-                  'badge-success': fb.recommendation === 'SELECTED',
-                  'badge-danger': fb.recommendation === 'REJECTED',
-                  'badge-warning': fb.recommendation === 'HOLD'
-                }" style="font-size: 13px; padding: 4px 10px; display: inline-block;">{{fb.recommendation}}</span>
-                
-                <div *ngIf="fb.application?.status !== 'INTERVIEW_COMPLETED'" class="mt-2 text-right">
-                  <span style="font-size: 11px; text-transform: uppercase; color: var(--warning); display: block; margin-bottom: 4px;">Final Decision:</span>
-                  <span class="badge" [ngClass]="{
-                    'badge-success': fb.application?.status === 'SELECTED',
-                    'badge-danger': fb.application?.status === 'REJECTED'
-                  }" style="font-size: 13px; padding: 4px 10px;">{{fb.application?.status}}</span>
-                </div>
-                <br>
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                  <button class="btn-primary" style="font-size: 12px; padding: 5px 15px;" *ngIf="fb.application?.status === 'INTERVIEW_COMPLETED'" (click)="updateAppStatus(fb.application?.id, 'SELECTED')">Approve Selection</button>
-                  <button class="btn-outline" style="font-size: 12px; padding: 5px 15px; color: var(--danger); border-color: var(--danger);" *ngIf="fb.application?.status === 'INTERVIEW_COMPLETED'" (click)="updateAppStatus(fb.application?.id, 'REJECTED')">Reject Application</button>
-                </div>
-              </div>
-            </div>
+        <div *ngFor="let jobKey of getGroupedKeys()" class="mb-4">
+          <div class="glass-card" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;" (click)="toggleJobFeedback(jobKey)">
+            <h3 style="margin: 0; color: var(--primary);">{{ getJobTitleFromKey(jobKey) }}</h3>
+            <span>{{ expandedJobs[jobKey] ? '▼' : '▶' }} {{ groupedFeedbacks[jobKey].length }} Feedback(s)</span>
           </div>
-          
-          <div class="feedback-card">
-            <div class="metrics-grid mb-4">
-              <div class="metric-box">
-                <span class="label">Technical</span>
-                <span class="score" [style.color]="fb.technicalRating >= 7 ? '#10b981' : (fb.technicalRating >= 4 ? '#f59e0b' : '#ef4444')">{{fb.technicalRating}}/10</span>
+
+          <div *ngIf="expandedJobs[jobKey]" class="mt-4 pl-4" style="border-left: 2px solid var(--primary); margin-left: 10px;">
+            <div class="glass-card mb-4" *ngFor="let fb of groupedFeedbacks[jobKey]">
+              <div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                  <div>
+                    <h4 style="margin: 0; color: var(--primary); font-size: 20px;">Candidate: {{fb.application?.candidate?.name}} ({{fb.application?.candidate?.email}})</h4>
+                    <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-muted);">
+                      Role: <strong>{{fb.application?.job?.title}}</strong> <br>
+                      Tech Stack: <span style="color: #fff;">{{fb.application?.candidate?.skills}}</span>
+                    </p>
+                  </div>
+                  <div style="text-align: right;">
+                    <span style="display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Rec:</span>
+                    <span class="badge" [ngClass]="{
+                      'badge-success': fb.recommendation === 'SELECTED',
+                      'badge-danger': fb.recommendation === 'REJECTED',
+                      'badge-warning': fb.recommendation === 'HOLD'
+                    }" style="font-size: 13px; padding: 4px 10px; display: inline-block;">{{fb.recommendation}}</span>
+                    
+                    <div *ngIf="fb.application?.status !== 'INTERVIEW_COMPLETED'" class="mt-2 text-right">
+                      <span style="font-size: 11px; text-transform: uppercase; color: var(--warning); display: block; margin-bottom: 4px;">Final Decision:</span>
+                      <span class="badge" [ngClass]="{
+                        'badge-success': fb.application?.status === 'SELECTED',
+                        'badge-danger': fb.application?.status === 'REJECTED'
+                      }" style="font-size: 13px; padding: 4px 10px;">{{fb.application?.status}}</span>
+                    </div>
+                    <br>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                      <button class="btn-primary" style="font-size: 12px; padding: 5px 15px;" *ngIf="fb.application?.status === 'INTERVIEW_COMPLETED'" (click)="updateAppStatus(fb.application?.id, 'SELECTED')">Approve Selection</button>
+                      <button class="btn-outline" style="font-size: 12px; padding: 5px 15px; color: var(--danger); border-color: var(--danger);" *ngIf="fb.application?.status === 'INTERVIEW_COMPLETED'" (click)="updateAppStatus(fb.application?.id, 'REJECTED')">Reject Application</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="metric-box">
-                <span class="label">Communication</span>
-                <span class="score" [style.color]="fb.communicationRating >= 7 ? '#10b981' : (fb.communicationRating >= 4 ? '#f59e0b' : '#ef4444')">{{fb.communicationRating}}/10</span>
+              
+              <div class="feedback-card">
+                <div class="metrics-grid mb-4">
+                  <div class="metric-box">
+                    <span class="label">Technical</span>
+                    <span class="score" [style.color]="fb.technicalRating >= 7 ? '#10b981' : (fb.technicalRating >= 4 ? '#f59e0b' : '#ef4444')">{{fb.technicalRating}}/10</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="label">Communication</span>
+                    <span class="score" [style.color]="fb.communicationRating >= 7 ? '#10b981' : (fb.communicationRating >= 4 ? '#f59e0b' : '#ef4444')">{{fb.communicationRating}}/10</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="label">Problem Solving</span>
+                    <span class="score" [style.color]="fb.problemSolvingRating >= 7 ? '#10b981' : (fb.problemSolvingRating >= 4 ? '#f59e0b' : '#ef4444')">{{fb.problemSolvingRating}}/10</span>
+                  </div>
+                </div>
+                
+                <div class="assessment-box" style="margin-bottom: 0;">
+                  <h5 style="margin-top: 0; color: var(--text-muted);">Interviewer Comments ({{fb.interviewer?.name}}):</h5>
+                  <p style="font-size: 14px; line-height: 1.5; margin-bottom: 0;">"{{fb.overallAssessment}}"</p>
+                </div>
               </div>
-              <div class="metric-box">
-                <span class="label">Problem Solving</span>
-                <span class="score" [style.color]="fb.problemSolvingRating >= 7 ? '#10b981' : (fb.problemSolvingRating >= 4 ? '#f59e0b' : '#ef4444')">{{fb.problemSolvingRating}}/10</span>
-              </div>
-            </div>
-            
-            <div class="assessment-box" style="margin-bottom: 0;">
-              <h5 style="margin-top: 0; color: var(--text-muted);">Interviewer Comments ({{fb.interviewer?.name}}):</h5>
-              <p style="font-size: 14px; line-height: 1.5; margin-bottom: 0;">"{{fb.overallAssessment}}"</p>
             </div>
           </div>
         </div>
@@ -314,13 +323,16 @@ export class OrgDashboardComponent implements OnInit {
   appFeedback: any[] = [];
   formError = '';
 
+  groupedFeedbacks: { [jobKey: string]: any[] } = {};
+  expandedJobs: { [jobKey: string]: boolean } = {};
+
   constructor(private fb: FormBuilder, private dataService: DataService, public authService: AuthService, private toastService: ToastService) {
     this.jobForm = this.fb.group({
       title: ['', Validators.required],
       description: ['', Validators.required],
       requiredSkills: ['', Validators.required],
       minExperience: [0, Validators.required],
-      openPositions: [1, Validators.required],
+      openPositions: [1, [Validators.required, Validators.min(1), Validators.max(100)]],
       deadline: ['', Validators.required],
       location: ['', Validators.required]
     });
@@ -341,7 +353,32 @@ export class OrgDashboardComponent implements OnInit {
   loadCompletedInterviews() {
     this.dataService.getOrgInterviews().subscribe((res: any) => {
       this.completedInterviews = res;
+      this.groupFeedbacks();
     });
+  }
+
+  groupFeedbacks() {
+    this.groupedFeedbacks = {};
+    for (let fb of this.completedInterviews) {
+      if (!fb.application || !fb.application.job) continue;
+      const jobKey = fb.application.job.id + '::' + fb.application.job.title;
+      if (!this.groupedFeedbacks[jobKey]) {
+        this.groupedFeedbacks[jobKey] = [];
+      }
+      this.groupedFeedbacks[jobKey].push(fb);
+    }
+  }
+
+  getGroupedKeys() {
+    return Object.keys(this.groupedFeedbacks);
+  }
+
+  getJobTitleFromKey(key: string) {
+    return key.split('::')[1];
+  }
+
+  toggleJobFeedback(jobKey: string) {
+    this.expandedJobs[jobKey] = !this.expandedJobs[jobKey];
   }
 
   postJob() {
@@ -362,7 +399,11 @@ export class OrgDashboardComponent implements OnInit {
         error: (err) => this.toastService.error('Failed to post job: ' + (err.error?.message || 'Unknown error'))
       });
     } else {
-      this.formError = 'Please fill out all required fields correctly.';
+      if (this.jobForm.get('openPositions')?.hasError('max')) {
+        this.formError = 'Number of open positions cannot be greater than 100.';
+      } else {
+        this.formError = 'Please fill out all required fields correctly.';
+      }
       Object.keys(this.jobForm.controls).forEach(key => this.jobForm.get(key)?.markAsTouched());
     }
   }

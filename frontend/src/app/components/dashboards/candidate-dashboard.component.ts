@@ -76,7 +76,6 @@ import { ToastService } from '../../core/services/toast.service';
         
         <div class="glass-card mb-4" *ngFor="let interview of interviews">
           <h3 style="margin-bottom: 5px;">Interview for: {{interview.application?.job?.title}}</h3>
-          <p style="color: var(--text-muted); font-size: 14px;">With: {{interview.interviewer?.name}}</p>
           
           <div class="mt-4" style="background: rgba(15, 23, 42, 0.4); border-radius: 8px; padding: 16px;">
             <p><strong>📅 Date:</strong> {{interview.interviewDate | date:'dd/MM/yyyy'}} <strong>🕒 Time:</strong> {{interview.interviewTime}}</p>

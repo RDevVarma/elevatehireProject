@@ -56,4 +56,14 @@ public class Candidate {
 
     @Column(name = "linkedin_url")
     private String linkedinUrl;
+
+    @Transient
+    private String email;
+
+    @PostLoad
+    private void onLoad() {
+        if (this.user != null) {
+            this.email = this.user.getEmail();
+        }
+    }
 }

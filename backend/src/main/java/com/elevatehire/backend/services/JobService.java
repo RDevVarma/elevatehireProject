@@ -54,6 +54,10 @@ public class JobService {
         Organization org = organizationRepository.findById(orgId)
                 .orElseThrow(() -> new RuntimeException("Organization not found"));
 
+        if (request.getOpenPositions() != null && request.getOpenPositions() > 100) {
+            throw new RuntimeException("Number of open positions cannot be greater than 100.");
+        }
+
         Job job = new Job();
         job.setOrganization(org);
         job.setTitle(request.getTitle());
